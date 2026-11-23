@@ -1299,6 +1299,16 @@ type Contract struct {
 	// after a Contract has been created. If this field is omitted, charges will appear
 	// on a separate invoice from usage charges.
 	//
+	// For recurring fixed fees, such as a monthly platform fee, use a
+	// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+	// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+	// of recurring scheduled charges with this field set to `ALL`. Metronome
+	// recalculates a subscription's usage invoice line items from the current contract
+	// each time it invoices, so the charges stay on the correct usage invoice after
+	// contract edits such as end date changes or transitions. Use this field for
+	// one-time scheduled charges and commit purchases, which subscriptions can't
+	// represent.
+	//
 	// Any of "ALL".
 	ScheduledChargesOnUsageInvoices ContractScheduledChargesOnUsageInvoices `json:"scheduled_charges_on_usage_invoices"`
 	SpendThresholdConfiguration     SpendThresholdConfiguration             `json:"spend_threshold_configuration"`
@@ -1436,7 +1446,7 @@ type ContractCustomerBillingProviderConfiguration struct {
 	CustomerID    string                                                    `json:"customer_id" api:"required" format:"uuid"`
 	// The method to use for delivering invoices to this customer.
 	//
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method" api:"required"`
 	// Configuration for the delivery method. The structure of this object is specific
 	// to the delivery method.
@@ -1540,6 +1550,16 @@ func (r *ContractCustomerBillingProviderConfigurationUnbillableInvoicesConfigura
 // `ending_before` date for consolidation to occur. This field cannot be modified
 // after a Contract has been created. If this field is omitted, charges will appear
 // on a separate invoice from usage charges.
+//
+// For recurring fixed fees, such as a monthly platform fee, use a
+// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+// of recurring scheduled charges with this field set to `ALL`. Metronome
+// recalculates a subscription's usage invoice line items from the current contract
+// each time it invoices, so the charges stay on the correct usage invoice after
+// contract edits such as end date changes or transitions. Use this field for
+// one-time scheduled charges and commit purchases, which subscriptions can't
+// represent.
 type ContractScheduledChargesOnUsageInvoices string
 
 const (
@@ -1675,6 +1695,16 @@ type ContractV2 struct {
 	// `ending_before` date for consolidation to occur. This field cannot be modified
 	// after a Contract has been created. If this field is omitted, charges will appear
 	// on a separate invoice from usage charges.
+	//
+	// For recurring fixed fees, such as a monthly platform fee, use a
+	// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+	// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+	// of recurring scheduled charges with this field set to `ALL`. Metronome
+	// recalculates a subscription's usage invoice line items from the current contract
+	// each time it invoices, so the charges stay on the correct usage invoice after
+	// contract edits such as end date changes or transitions. Use this field for
+	// one-time scheduled charges and commit purchases, which subscriptions can't
+	// represent.
 	//
 	// Any of "ALL".
 	ScheduledChargesOnUsageInvoices ContractV2ScheduledChargesOnUsageInvoices `json:"scheduled_charges_on_usage_invoices"`
@@ -2643,7 +2673,7 @@ type ContractV2BillingProviderConfigurationScheduleBillingProviderConfiguration 
 	CustomerID    string                                                                                  `json:"customer_id" api:"required" format:"uuid"`
 	// The method to use for delivering invoices to this customer.
 	//
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method" api:"required"`
 	// Configuration for the delivery method. The structure of this object is specific
 	// to the delivery method.
@@ -3187,7 +3217,7 @@ type ContractV2CustomerBillingProviderConfiguration struct {
 	CustomerID    string                                                      `json:"customer_id" api:"required" format:"uuid"`
 	// The method to use for delivering invoices to this customer.
 	//
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method" api:"required"`
 	// Configuration for the delivery method. The structure of this object is specific
 	// to the delivery method.
@@ -4075,7 +4105,7 @@ type ContractV2RevenueSystemConfigurationScheduleRevenueSystemConfiguration stru
 	ArchivedAt time.Time `json:"archived_at" api:"nullable" format:"date-time"`
 	// The method to use for delivering data to the revenue system.
 	//
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method"`
 	// Configuration for the delivery method. The structure of this object is specific
 	// to the delivery method.
@@ -4108,6 +4138,16 @@ func (r *ContractV2RevenueSystemConfigurationScheduleRevenueSystemConfiguration)
 // `ending_before` date for consolidation to occur. This field cannot be modified
 // after a Contract has been created. If this field is omitted, charges will appear
 // on a separate invoice from usage charges.
+//
+// For recurring fixed fees, such as a monthly platform fee, use a
+// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+// of recurring scheduled charges with this field set to `ALL`. Metronome
+// recalculates a subscription's usage invoice line items from the current contract
+// each time it invoices, so the charges stay on the correct usage invoice after
+// contract edits such as end date changes or transitions. Use this field for
+// one-time scheduled charges and commit purchases, which subscriptions can't
+// represent.
 type ContractV2ScheduledChargesOnUsageInvoices string
 
 const (
@@ -4509,6 +4549,16 @@ type ContractWithoutAmendments struct {
 	// `ending_before` date for consolidation to occur. This field cannot be modified
 	// after a Contract has been created. If this field is omitted, charges will appear
 	// on a separate invoice from usage charges.
+	//
+	// For recurring fixed fees, such as a monthly platform fee, use a
+	// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+	// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+	// of recurring scheduled charges with this field set to `ALL`. Metronome
+	// recalculates a subscription's usage invoice line items from the current contract
+	// each time it invoices, so the charges stay on the correct usage invoice after
+	// contract edits such as end date changes or transitions. Use this field for
+	// one-time scheduled charges and commit purchases, which subscriptions can't
+	// represent.
 	//
 	// Any of "ALL".
 	ScheduledChargesOnUsageInvoices ContractWithoutAmendmentsScheduledChargesOnUsageInvoices `json:"scheduled_charges_on_usage_invoices"`
@@ -5136,6 +5186,16 @@ func (r *ContractWithoutAmendmentsResellerRoyalty) UnmarshalJSON(data []byte) er
 // `ending_before` date for consolidation to occur. This field cannot be modified
 // after a Contract has been created. If this field is omitted, charges will appear
 // on a separate invoice from usage charges.
+//
+// For recurring fixed fees, such as a monthly platform fee, use a
+// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+// of recurring scheduled charges with this field set to `ALL`. Metronome
+// recalculates a subscription's usage invoice line items from the current contract
+// each time it invoices, so the charges stay on the correct usage invoice after
+// contract edits such as end date changes or transitions. Use this field for
+// one-time scheduled charges and commit purchases, which subscriptions can't
+// represent.
 type ContractWithoutAmendmentsScheduledChargesOnUsageInvoices string
 
 const (
@@ -7797,15 +7857,19 @@ type SchedulePointInTime struct {
 	CreditType CreditTypeData `json:"credit_type"`
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
-	DoNotInvoice  bool                              `json:"do_not_invoice"`
-	ScheduleItems []SchedulePointInTimeScheduleItem `json:"schedule_items"`
+	DoNotInvoice bool `json:"do_not_invoice"`
+	// Conversion rate from unused quantity units to the invoice currency for a
+	// quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64                           `json:"quantity_to_fiat_conversion_rate"`
+	ScheduleItems                []SchedulePointInTimeScheduleItem `json:"schedule_items"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreditType    respjson.Field
-		DoNotInvoice  respjson.Field
-		ScheduleItems respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		CreditType                   respjson.Field
+		DoNotInvoice                 respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		ScheduleItems                respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 

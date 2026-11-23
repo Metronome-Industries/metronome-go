@@ -357,8 +357,6 @@ func (r *V1CustomerService) GetBillingConfigurations(ctx context.Context, body V
 //   - `direct_to_billing_provider`: Use when Metronome should send invoices directly
 //     to the billing provider's API (e.g., Stripe, NetSuite). This is the most
 //     common method for automated billing workflows.
-//   - `tackle`: Use specifically for AWS Marketplace transactions that require
-//     Tackle's co-selling platform for partner attribution and commission tracking.
 //   - `aws_sqs`: Use when you want invoice data delivered to an AWS SQS queue for
 //     custom processing before sending to your billing system.
 //   - `aws_sns`: Use when you want invoice notifications published to an AWS SNS
@@ -828,7 +826,7 @@ type V1CustomerGetBillingConfigurationsResponseData struct {
 	CustomerID    string                                                      `json:"customer_id" api:"required" format:"uuid"`
 	// The method to use for delivering invoices to this customer.
 	//
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method" api:"required"`
 	// Configuration for the delivery method. The structure of this object is specific
 	// to the delivery method.
@@ -1119,7 +1117,7 @@ type V1CustomerNewParamsCustomerBillingProviderConfiguration struct {
 	// The method to use for delivering invoices to this customer. If not provided, the
 	// `delivery_method_id` must be provided.
 	//
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method,omitzero"`
 	// Specifies which tax provider Metronome should use for tax calculation when
 	// billing through Stripe. This is only supported for Stripe billing provider
@@ -1148,7 +1146,7 @@ func init() {
 		"billing_provider", "aws_marketplace", "azure_marketplace", "gcp_marketplace", "stripe", "netsuite",
 	)
 	apijson.RegisterFieldValidator[V1CustomerNewParamsCustomerBillingProviderConfiguration](
-		"delivery_method", "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns",
+		"delivery_method", "direct_to_billing_provider", "aws_sqs", "aws_sns",
 	)
 	apijson.RegisterFieldValidator[V1CustomerNewParamsCustomerBillingProviderConfiguration](
 		"tax_provider", "anrok", "avalara", "stripe",
@@ -1471,7 +1469,7 @@ type V1CustomerSetBillingConfigurationsParamsData struct {
 	// The method to use for delivering invoices to this customer. If not provided, the
 	// `delivery_method_id` must be provided.
 	//
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method,omitzero"`
 	// Specifies which tax provider Metronome should use for tax calculation when
 	// billing through Stripe. This is only supported for Stripe billing provider
@@ -1500,7 +1498,7 @@ func init() {
 		"billing_provider", "aws_marketplace", "stripe", "netsuite", "custom", "azure_marketplace", "quickbooks_online", "workday", "gcp_marketplace", "metronome",
 	)
 	apijson.RegisterFieldValidator[V1CustomerSetBillingConfigurationsParamsData](
-		"delivery_method", "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns",
+		"delivery_method", "direct_to_billing_provider", "aws_sqs", "aws_sns",
 	)
 	apijson.RegisterFieldValidator[V1CustomerSetBillingConfigurationsParamsData](
 		"tax_provider", "anrok", "avalara", "stripe",

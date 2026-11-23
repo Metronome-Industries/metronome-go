@@ -115,7 +115,7 @@ type V1SettingBillingProviderListResponseData struct {
 	BillingProvider string `json:"billing_provider" api:"required"`
 	// The method to use for delivering invoices to this customer.
 	//
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method" api:"required"`
 	// Configuration for the delivery method. The structure of this object is specific
 	// to the delivery method. Some configuration may be omitted for security reasons.

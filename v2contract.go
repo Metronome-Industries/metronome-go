@@ -6215,7 +6215,7 @@ type V2ContractEditParamsAddBillingProviderConfigurationUpdateBillingProviderCon
 	// Any of "aws_marketplace", "stripe", "netsuite", "custom", "azure_marketplace",
 	// "quickbooks_online", "workday", "gcp_marketplace", "metronome".
 	BillingProvider string `json:"billing_provider,omitzero"`
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method,omitzero"`
 	paramObj
 }
@@ -6233,7 +6233,7 @@ func init() {
 		"billing_provider", "aws_marketplace", "stripe", "netsuite", "custom", "azure_marketplace", "quickbooks_online", "workday", "gcp_marketplace", "metronome",
 	)
 	apijson.RegisterFieldValidator[V2ContractEditParamsAddBillingProviderConfigurationUpdateBillingProviderConfiguration](
-		"delivery_method", "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns",
+		"delivery_method", "direct_to_billing_provider", "aws_sqs", "aws_sns",
 	)
 }
 
@@ -7605,7 +7605,7 @@ func (r *V2ContractEditParamsAddRevenueSystemConfigurationUpdate) UnmarshalJSON(
 
 type V2ContractEditParamsAddRevenueSystemConfigurationUpdateRevenueSystemConfiguration struct {
 	RevenueSystemConfigurationID param.Opt[string] `json:"revenue_system_configuration_id,omitzero" format:"uuid"`
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string `json:"delivery_method,omitzero"`
 	// The revenue system provider type.
 	//
@@ -7624,7 +7624,7 @@ func (r *V2ContractEditParamsAddRevenueSystemConfigurationUpdateRevenueSystemCon
 
 func init() {
 	apijson.RegisterFieldValidator[V2ContractEditParamsAddRevenueSystemConfigurationUpdateRevenueSystemConfiguration](
-		"delivery_method", "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns",
+		"delivery_method", "direct_to_billing_provider", "aws_sqs", "aws_sns",
 	)
 	apijson.RegisterFieldValidator[V2ContractEditParamsAddRevenueSystemConfigurationUpdateRevenueSystemConfiguration](
 		"provider", "netsuite",

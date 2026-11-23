@@ -242,7 +242,7 @@ type V1PackageGetResponseData struct {
 	// The name to use for contracts created from this package.
 	ContractName string                           `json:"contract_name"`
 	Credits      []V1PackageGetResponseDataCredit `json:"credits"`
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod string                           `json:"delivery_method"`
 	Duration       V1PackageGetResponseDataDuration `json:"duration"`
 	// Defaults to LOWEST_MULTIPLIER, which applies the greatest discount to list
@@ -263,6 +263,16 @@ type V1PackageGetResponseData struct {
 	// `ending_before` date for consolidation to occur. This field cannot be modified
 	// after a Contract has been created. If this field is omitted, charges will appear
 	// on a separate invoice from usage charges.
+	//
+	// For recurring fixed fees, such as a monthly platform fee, use a
+	// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+	// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+	// of recurring scheduled charges with this field set to `ALL`. Metronome
+	// recalculates a subscription's usage invoice line items from the current contract
+	// each time it invoices, so the charges stay on the correct usage invoice after
+	// contract edits such as end date changes or transitions. Use this field for
+	// one-time scheduled charges and commit purchases, which subscriptions can't
+	// represent.
 	//
 	// Any of "ALL".
 	ScheduledChargesOnUsageInvoices string                                 `json:"scheduled_charges_on_usage_invoices"`
@@ -1897,7 +1907,7 @@ type V1PackageListResponse struct {
 	// The name to use for contracts created from this package.
 	ContractName string                        `json:"contract_name"`
 	Credits      []V1PackageListResponseCredit `json:"credits"`
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod V1PackageListResponseDeliveryMethod `json:"delivery_method"`
 	Duration       V1PackageListResponseDuration       `json:"duration"`
 	// Defaults to LOWEST_MULTIPLIER, which applies the greatest discount to list
@@ -1918,6 +1928,16 @@ type V1PackageListResponse struct {
 	// `ending_before` date for consolidation to occur. This field cannot be modified
 	// after a Contract has been created. If this field is omitted, charges will appear
 	// on a separate invoice from usage charges.
+	//
+	// For recurring fixed fees, such as a monthly platform fee, use a
+	// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+	// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+	// of recurring scheduled charges with this field set to `ALL`. Metronome
+	// recalculates a subscription's usage invoice line items from the current contract
+	// each time it invoices, so the charges stay on the correct usage invoice after
+	// contract edits such as end date changes or transitions. Use this field for
+	// one-time scheduled charges and commit purchases, which subscriptions can't
+	// represent.
 	//
 	// Any of "ALL".
 	ScheduledChargesOnUsageInvoices V1PackageListResponseScheduledChargesOnUsageInvoices `json:"scheduled_charges_on_usage_invoices"`
@@ -2636,7 +2656,6 @@ type V1PackageListResponseDeliveryMethod string
 const (
 	V1PackageListResponseDeliveryMethodDirectToBillingProvider V1PackageListResponseDeliveryMethod = "direct_to_billing_provider"
 	V1PackageListResponseDeliveryMethodAwsSqs                  V1PackageListResponseDeliveryMethod = "aws_sqs"
-	V1PackageListResponseDeliveryMethodTackle                  V1PackageListResponseDeliveryMethod = "tackle"
 	V1PackageListResponseDeliveryMethodAwsSns                  V1PackageListResponseDeliveryMethod = "aws_sns"
 )
 
@@ -3286,6 +3305,16 @@ func (r *V1PackageListResponseRecurringCreditSubscriptionConfigApplySeatIncrease
 // `ending_before` date for consolidation to occur. This field cannot be modified
 // after a Contract has been created. If this field is omitted, charges will appear
 // on a separate invoice from usage charges.
+//
+// For recurring fixed fees, such as a monthly platform fee, use a
+// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+// of recurring scheduled charges with this field set to `ALL`. Metronome
+// recalculates a subscription's usage invoice line items from the current contract
+// each time it invoices, so the charges stay on the correct usage invoice after
+// contract edits such as end date changes or transitions. Use this field for
+// one-time scheduled charges and commit purchases, which subscriptions can't
+// represent.
 type V1PackageListResponseScheduledChargesOnUsageInvoices string
 
 const (
@@ -3632,7 +3661,7 @@ type V1PackageNewParams struct {
 	BillingProvider V1PackageNewParamsBillingProvider `json:"billing_provider,omitzero"`
 	Commits         []V1PackageNewParamsCommit        `json:"commits,omitzero"`
 	Credits         []V1PackageNewParamsCredit        `json:"credits,omitzero"`
-	// Any of "direct_to_billing_provider", "aws_sqs", "tackle", "aws_sns".
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
 	DeliveryMethod V1PackageNewParamsDeliveryMethod `json:"delivery_method,omitzero"`
 	Duration       V1PackageNewParamsDuration       `json:"duration,omitzero"`
 	// Defaults to LOWEST_MULTIPLIER, which applies the greatest discount to list
@@ -3652,6 +3681,16 @@ type V1PackageNewParams struct {
 	// `ending_before` date for consolidation to occur. This field cannot be modified
 	// after a Contract has been created. If this field is omitted, charges will appear
 	// on a separate invoice from usage charges.
+	//
+	// For recurring fixed fees, such as a monthly platform fee, use a
+	// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+	// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+	// of recurring scheduled charges with this field set to `ALL`. Metronome
+	// recalculates a subscription's usage invoice line items from the current contract
+	// each time it invoices, so the charges stay on the correct usage invoice after
+	// contract edits such as end date changes or transitions. Use this field for
+	// one-time scheduled charges and commit purchases, which subscriptions can't
+	// represent.
 	//
 	// Any of "ALL".
 	ScheduledChargesOnUsageInvoices V1PackageNewParamsScheduledChargesOnUsageInvoices `json:"scheduled_charges_on_usage_invoices,omitzero"`
@@ -4075,7 +4114,6 @@ type V1PackageNewParamsDeliveryMethod string
 const (
 	V1PackageNewParamsDeliveryMethodDirectToBillingProvider V1PackageNewParamsDeliveryMethod = "direct_to_billing_provider"
 	V1PackageNewParamsDeliveryMethodAwsSqs                  V1PackageNewParamsDeliveryMethod = "aws_sqs"
-	V1PackageNewParamsDeliveryMethodTackle                  V1PackageNewParamsDeliveryMethod = "tackle"
 	V1PackageNewParamsDeliveryMethodAwsSns                  V1PackageNewParamsDeliveryMethod = "aws_sns"
 )
 
@@ -5030,6 +5068,16 @@ func init() {
 // `ending_before` date for consolidation to occur. This field cannot be modified
 // after a Contract has been created. If this field is omitted, charges will appear
 // on a separate invoice from usage charges.
+//
+// For recurring fixed fees, such as a monthly platform fee, use a
+// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+// of recurring scheduled charges with this field set to `ALL`. Metronome
+// recalculates a subscription's usage invoice line items from the current contract
+// each time it invoices, so the charges stay on the correct usage invoice after
+// contract edits such as end date changes or transitions. Use this field for
+// one-time scheduled charges and commit purchases, which subscriptions can't
+// represent.
 type V1PackageNewParamsScheduledChargesOnUsageInvoices string
 
 const (
