@@ -39,12 +39,21 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
+        # GraphQL reads the pull requests directly. `gh pr list --label` uses
+        # GitHub search, which can lag behind a merge and miss the new release.
         run: |
           set -euo pipefail
-          count=$(gh pr list --repo "$REPO" --base main --state merged \
-            --label "autorelease: pending" --limit 100 \
-            --json headRefName,isCrossRepository \
-            --jq '[.[] | select((.isCrossRepository | not) and (.headRefName | startswith("release-please--branches--main")))] | length')
+          count=$(gh api graphql \
+            -f owner="${REPO%%/*}" -f name="${REPO#*/}" \
+            -f query='query($owner: String!, $name: String!) {
+              repository(owner: $owner, name: $name) {
+                pullRequests(states: MERGED, baseRefName: "main",
+                    labels: ["autorelease: pending"], first: 100) {
+                  nodes { headRefName isCrossRepository }
+                }
+              }
+            }' \
+            --jq '[.data.repository.pullRequests.nodes[] | select((.isCrossRepository | not) and (.headRefName | startswith("release-please--branches--main")))] | length')
           echo "Merged release PRs that wait for a tag: $count"
           if [ "$count" -gt 0 ]; then
             echo "pending=true" >> "$GITHUB_OUTPUT"
@@ -59,6 +68,8 @@ jobs:
       needs.find-pending-release.outputs.pending == 'true'
     environment: package-release
     runs-on: ubuntu-latest
+    # The job uses only the STLC App token, so GITHUB_TOKEN gets no access.
+    permissions: {}
     steps:
       - name: Mint STLC App token for release
         id: release-token
