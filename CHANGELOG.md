@@ -1,5 +1,22 @@
 # Changelog
 
+## [3.15.0](https://github.com/Metronome-Industries/metronome-go/compare/v3.14.0...v3.15.0) (2026-12-04)
+
+
+### Features
+
+* **api:** [ORCH-1956] AWS Concurrent Agreements: account ID and License ARN on contract CBPCs ([7f9322a](https://github.com/Metronome-Industries/metronome-go/commit/7f9322a9523794c8d7d43aa19110bdf27215b8da))
+
+
+### Chores
+
+* promote SDK changes from staging ([4428cff](https://github.com/Metronome-Industries/metronome-go/commit/4428cffa8ece582d7f79180e7d59f3a9a2504bf4))
+
+
+### Documentation
+
+* **api:** [ORCH-3407] show billing provider schedule in contract docs ([26c5325](https://github.com/Metronome-Industries/metronome-go/commit/26c5325d665f53d8c669091bf7b3da2fc8cd02d1))
+
 ## [3.14.0](https://github.com/Metronome-Industries/metronome-go/compare/v3.13.0...v3.14.0) (2026-11-13)
 
 
