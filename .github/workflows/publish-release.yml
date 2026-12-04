@@ -1,0 +1,89 @@
+# Creates the version tag and GitHub Release for a merged release PR.
+# Runs on every push to main. The publish job asks for approval in the
+# package-release environment only when a merged release PR waits for its tag.
+# The job runs on refs/heads/main, so package-release can allow only main and
+# v* tags, and code from an unmerged PR cannot reach the release credentials.
+#
+# Required secrets:
+#   package-release: STLC_BOT_APP_ID and STLC_BOT_APP_PRIVATE_KEY.
+#   Reuse the existing STLC App; request Contents and Pull requests write only.
+
+name: Publish Release
+
+on:
+  push:
+    branches: [main]
+  # Lets a person run the release from main if the push run does not start.
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+# A new push to main must not cancel a release that waits for approval or runs.
+concurrency:
+  group: publish-release
+  cancel-in-progress: false
+
+jobs:
+  find-pending-release:
+    if: github.repository == 'Metronome-Industries/metronome-go'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      pending: ${{ steps.find.outputs.pending }}
+    steps:
+      - name: Find merged release PRs that have no tag yet
+        id: find
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        # GraphQL reads the pull requests directly. `gh pr list --label` uses
+        # GitHub search, which can lag behind a merge and miss the new release.
+        run: |
+          set -euo pipefail
+          count=$(gh api graphql \
+            -f owner="${REPO%%/*}" -f name="${REPO#*/}" \
+            -f query='query($owner: String!, $name: String!) {
+              repository(owner: $owner, name: $name) {
+                pullRequests(states: MERGED, baseRefName: "main",
+                    labels: ["autorelease: pending"], first: 100) {
+                  nodes { headRefName isCrossRepository }
+                }
+              }
+            }' \
+            --jq '[.data.repository.pullRequests.nodes[] | select((.isCrossRepository | not) and (.headRefName | startswith("release-please--branches--main")))] | length')
+          echo "Merged release PRs that wait for a tag: $count"
+          if [ "$count" -gt 0 ]; then
+            echo "pending=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "pending=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  publish-release:
+    needs: find-pending-release
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      needs.find-pending-release.outputs.pending == 'true'
+    environment: package-release
+    runs-on: ubuntu-latest
+    # The job uses only the STLC App token, so GITHUB_TOKEN gets no access.
+    permissions: {}
+    steps:
+      - name: Mint STLC App token for release
+        id: release-token
+        uses: actions/create-github-app-token@v2
+        with:
+          app-id: ${{ secrets.STLC_BOT_APP_ID }}
+          private-key: ${{ secrets.STLC_BOT_APP_PRIVATE_KEY }}
+          owner: Metronome-Industries
+          repositories: metronome-go
+          permission-contents: write
+          permission-pull-requests: write
+
+      - uses: googleapis/release-please-action@v4
+        with:
+          token: ${{ steps.release-token.outputs.token }}
+          target-branch: main
+          skip-github-pull-request: true
