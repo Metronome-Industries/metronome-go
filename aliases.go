@@ -209,6 +209,12 @@ type ContractAmendmentResellerRoyalty = shared.ContractAmendmentResellerRoyalty
 // This is an alias to an internal type.
 type ContractCustomerBillingProviderConfiguration = shared.ContractCustomerBillingProviderConfiguration
 
+// Configuration for the billing provider. The structure of this object is specific
+// to the billing provider.
+//
+// This is an alias to an internal type.
+type ContractCustomerBillingProviderConfigurationConfiguration = shared.ContractCustomerBillingProviderConfigurationConfiguration
+
 // An individual rule that, when evaluated to true, indicates that any invoices for
 // this billing provider will not be sent to its associated destination for the
 // associated contract. Rules only apply to the specified `invoice_type` (or all
@@ -224,6 +230,16 @@ type ContractCustomerBillingProviderConfigurationUnbillableInvoicesConfiguration
 // `ending_before` date for consolidation to occur. This field cannot be modified
 // after a Contract has been created. If this field is omitted, charges will appear
 // on a separate invoice from usage charges.
+//
+// For recurring fixed fees, such as a monthly platform fee, use a
+// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+// of recurring scheduled charges with this field set to `ALL`. Metronome
+// recalculates a subscription's usage invoice line items from the current contract
+// each time it invoices, so the charges stay on the correct usage invoice after
+// contract edits such as end date changes or transitions. Use this field for
+// one-time scheduled charges and commit purchases, which subscriptions can't
+// represent.
 //
 // This is an alias to an internal type.
 type ContractScheduledChargesOnUsageInvoices = shared.ContractScheduledChargesOnUsageInvoices
@@ -337,6 +353,12 @@ type ContractV2BillingProviderConfigurationSchedule = shared.ContractV2BillingPr
 // This is an alias to an internal type.
 type ContractV2BillingProviderConfigurationScheduleBillingProviderConfiguration = shared.ContractV2BillingProviderConfigurationScheduleBillingProviderConfiguration
 
+// Configuration for the billing provider. The structure of this object is specific
+// to the billing provider.
+//
+// This is an alias to an internal type.
+type ContractV2BillingProviderConfigurationScheduleBillingProviderConfigurationConfiguration = shared.ContractV2BillingProviderConfigurationScheduleBillingProviderConfigurationConfiguration
+
 // An individual rule that, when evaluated to true, indicates that any invoices for
 // this billing provider will not be sent to its associated destination for the
 // associated contract. Rules only apply to the specified `invoice_type` (or all
@@ -388,6 +410,12 @@ type ContractV2CreditRolledOverFrom = shared.ContractV2CreditRolledOverFrom
 
 // This is an alias to an internal type.
 type ContractV2CustomerBillingProviderConfiguration = shared.ContractV2CustomerBillingProviderConfiguration
+
+// Configuration for the billing provider. The structure of this object is specific
+// to the billing provider.
+//
+// This is an alias to an internal type.
+type ContractV2CustomerBillingProviderConfigurationConfiguration = shared.ContractV2CustomerBillingProviderConfigurationConfiguration
 
 // An individual rule that, when evaluated to true, indicates that any invoices for
 // this billing provider will not be sent to its associated destination for the
@@ -522,6 +550,16 @@ type ContractV2RevenueSystemConfigurationScheduleRevenueSystemConfiguration = sh
 // after a Contract has been created. If this field is omitted, charges will appear
 // on a separate invoice from usage charges.
 //
+// For recurring fixed fees, such as a monthly platform fee, use a
+// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+// of recurring scheduled charges with this field set to `ALL`. Metronome
+// recalculates a subscription's usage invoice line items from the current contract
+// each time it invoices, so the charges stay on the correct usage invoice after
+// contract edits such as end date changes or transitions. Use this field for
+// one-time scheduled charges and commit purchases, which subscriptions can't
+// represent.
+//
 // This is an alias to an internal type.
 type ContractV2ScheduledChargesOnUsageInvoices = shared.ContractV2ScheduledChargesOnUsageInvoices
 
@@ -654,6 +692,16 @@ type ContractWithoutAmendmentsResellerRoyalty = shared.ContractWithoutAmendments
 // `ending_before` date for consolidation to occur. This field cannot be modified
 // after a Contract has been created. If this field is omitted, charges will appear
 // on a separate invoice from usage charges.
+//
+// For recurring fixed fees, such as a monthly platform fee, use a
+// [subscription](/guides/pricing-packaging/subscription/provision-your-customer)
+// with `billing_cycle_config.invoice_placement` set to `ON_USAGE_INVOICE` instead
+// of recurring scheduled charges with this field set to `ALL`. Metronome
+// recalculates a subscription's usage invoice line items from the current contract
+// each time it invoices, so the charges stay on the correct usage invoice after
+// contract edits such as end date changes or transitions. Use this field for
+// one-time scheduled charges and commit purchases, which subscriptions can't
+// represent.
 //
 // This is an alias to an internal type.
 type ContractWithoutAmendmentsScheduledChargesOnUsageInvoices = shared.ContractWithoutAmendmentsScheduledChargesOnUsageInvoices
