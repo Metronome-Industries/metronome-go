@@ -29,6 +29,7 @@ jobs:
     if: github.repository == 'Metronome-Industries/metronome-go'
     runs-on: ubuntu-latest
     permissions:
+      contents: read
       pull-requests: read
     outputs:
       pending: ${{ steps.find.outputs.pending }}
