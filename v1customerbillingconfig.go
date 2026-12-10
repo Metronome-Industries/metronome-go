@@ -189,8 +189,9 @@ type V1CustomerBillingConfigNewParams struct {
 	// The customer ID in the billing provider's system. For Azure, this is the
 	// subscription ID.
 	BillingProviderCustomerID string `json:"billing_provider_customer_id" api:"required"`
-	// Deprecated and ignored by the server. The customer ID comes from
-	// `billing_provider_customer_id`.
+	// Deprecated. Ignored and not stored by the server. Plans don't support AWS
+	// Concurrent Agreements and don't take an AWS account ID or a License ARN. To send
+	// them, use the `setCustomerBillingProviderConfigurations` endpoint on contracts.
 	AwsCustomerAccountID param.Opt[string] `json:"aws_customer_account_id,omitzero"`
 	// Deprecated and ignored by the server. The customer ID comes from
 	// `billing_provider_customer_id`.

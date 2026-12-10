@@ -209,12 +209,6 @@ type ContractAmendmentResellerRoyalty = shared.ContractAmendmentResellerRoyalty
 // This is an alias to an internal type.
 type ContractCustomerBillingProviderConfiguration = shared.ContractCustomerBillingProviderConfiguration
 
-// Configuration for the billing provider. The structure of this object is specific
-// to the billing provider.
-//
-// This is an alias to an internal type.
-type ContractCustomerBillingProviderConfigurationConfiguration = shared.ContractCustomerBillingProviderConfigurationConfiguration
-
 // An individual rule that, when evaluated to true, indicates that any invoices for
 // this billing provider will not be sent to its associated destination for the
 // associated contract. Rules only apply to the specified `invoice_type` (or all
@@ -353,12 +347,6 @@ type ContractV2BillingProviderConfigurationSchedule = shared.ContractV2BillingPr
 // This is an alias to an internal type.
 type ContractV2BillingProviderConfigurationScheduleBillingProviderConfiguration = shared.ContractV2BillingProviderConfigurationScheduleBillingProviderConfiguration
 
-// Configuration for the billing provider. The structure of this object is specific
-// to the billing provider.
-//
-// This is an alias to an internal type.
-type ContractV2BillingProviderConfigurationScheduleBillingProviderConfigurationConfiguration = shared.ContractV2BillingProviderConfigurationScheduleBillingProviderConfigurationConfiguration
-
 // An individual rule that, when evaluated to true, indicates that any invoices for
 // this billing provider will not be sent to its associated destination for the
 // associated contract. Rules only apply to the specified `invoice_type` (or all
@@ -410,12 +398,6 @@ type ContractV2CreditRolledOverFrom = shared.ContractV2CreditRolledOverFrom
 
 // This is an alias to an internal type.
 type ContractV2CustomerBillingProviderConfiguration = shared.ContractV2CustomerBillingProviderConfiguration
-
-// Configuration for the billing provider. The structure of this object is specific
-// to the billing provider.
-//
-// This is an alias to an internal type.
-type ContractV2CustomerBillingProviderConfigurationConfiguration = shared.ContractV2CustomerBillingProviderConfigurationConfiguration
 
 // An individual rule that, when evaluated to true, indicates that any invoices for
 // this billing provider will not be sent to its associated destination for the
@@ -609,6 +591,9 @@ type ContractV2SubscriptionSubscriptionRateProduct = shared.ContractV2Subscripti
 
 // This is an alias to an internal type.
 type ContractV2SubscriptionBillingCycleConfig = shared.ContractV2SubscriptionBillingCycleConfig
+
+// This is an alias to an internal type.
+type ContractV2SubscriptionPaymentGateConfig = shared.ContractV2SubscriptionPaymentGateConfig
 
 // This is an alias to an internal type.
 type ContractV2SubscriptionSeatConfig = shared.ContractV2SubscriptionSeatConfig
@@ -1205,6 +1190,21 @@ const RecurringCommitSubscriptionConfigAllocationPooled = shared.RecurringCommit
 // This is an alias to an internal type.
 type RecurringCommitSubscriptionConfigApplySeatIncreaseConfig = shared.RecurringCommitSubscriptionConfigApplySeatIncreaseConfig
 
+// Controls when a customer can access recurring commit or credit child balances
+// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+// each balance after payment for its billing period.
+// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+// payment.
+//
+// This is an alias to an internal type.
+type RecurringCommitSubscriptionConfigAccessPolicy = shared.RecurringCommitSubscriptionConfigAccessPolicy
+
+// Equals "BILLING_PERIOD_PAID"
+const RecurringCommitSubscriptionConfigAccessPolicyBillingPeriodPaid = shared.RecurringCommitSubscriptionConfigAccessPolicyBillingPeriodPaid
+
+// Equals "INITIAL_BILLING_PERIOD_PAID_ONLY"
+const RecurringCommitSubscriptionConfigAccessPolicyInitialBillingPeriodPaidOnly = shared.RecurringCommitSubscriptionConfigAccessPolicyInitialBillingPeriodPaidOnly
+
 // This is an alias to an internal type.
 type ScheduledCharge = shared.ScheduledCharge
 
@@ -1347,7 +1347,28 @@ type SubscriptionSubscriptionRateProduct = shared.SubscriptionSubscriptionRatePr
 type SubscriptionBillingCycleConfig = shared.SubscriptionBillingCycleConfig
 
 // This is an alias to an internal type.
+type SubscriptionPaymentGateConfig = shared.SubscriptionPaymentGateConfig
+
+// This is an alias to an internal type.
 type SubscriptionSeatConfig = shared.SubscriptionSeatConfig
+
+// This is an alias to an internal type.
+type SubscriptionStatus = shared.SubscriptionStatus
+
+// Equals "NOT_STARTED"
+const SubscriptionStatusNotStarted = shared.SubscriptionStatusNotStarted
+
+// Equals "INCOMPLETE"
+const SubscriptionStatusIncomplete = shared.SubscriptionStatusIncomplete
+
+// Equals "ACTIVE"
+const SubscriptionStatusActive = shared.SubscriptionStatusActive
+
+// Equals "UNPAID"
+const SubscriptionStatusUnpaid = shared.SubscriptionStatusUnpaid
+
+// Equals "ENDED"
+const SubscriptionStatusEnded = shared.SubscriptionStatusEnded
 
 // This is an alias to an internal type.
 type Tier = shared.Tier

@@ -404,6 +404,12 @@ type V1CustomerCommitNewParamsInvoiceSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Must be greater than zero; zero-rate postpaid settlement is not supported.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.

@@ -50,8 +50,9 @@ func TestV1CustomerCommitNewWithOptionalParams(t *testing.T) {
 		Description:       metronome.String("description"),
 		InvoiceContractID: metronome.String("e57d6929-c2f1-4796-a9a8-63cedefe848d"),
 		InvoiceSchedule: metronome.V1CustomerCommitNewParamsInvoiceSchedule{
-			CreditTypeID: metronome.String("2714e483-4ff1-48e4-9e25-ac732e8f24f2"),
-			DoNotInvoice: metronome.Bool(false),
+			CreditTypeID:                 metronome.String("2714e483-4ff1-48e4-9e25-ac732e8f24f2"),
+			DoNotInvoice:                 metronome.Bool(false),
+			QuantityToFiatConversionRate: metronome.Float(0),
 			RecurringSchedule: metronome.V1CustomerCommitNewParamsInvoiceScheduleRecurringSchedule{
 				AmountDistribution: "DIVIDED",
 				EndingBefore:       time.Now(),

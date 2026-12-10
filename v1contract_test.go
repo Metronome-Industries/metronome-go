@@ -62,8 +62,9 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 				},
 			},
 			InvoiceSchedule: metronome.V1ContractNewParamsCommitInvoiceSchedule{
-				CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-				DoNotInvoice: metronome.Bool(true),
+				CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DoNotInvoice:                 metronome.Bool(true),
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RecurringSchedule: metronome.V1ContractNewParamsCommitInvoiceScheduleRecurringSchedule{
 					AmountDistribution: "DIVIDED",
 					EndingBefore:       time.Now(),
@@ -146,8 +147,9 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 		Discounts: []metronome.V1ContractNewParamsDiscount{{
 			ProductID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 			Schedule: metronome.V1ContractNewParamsDiscountSchedule{
-				CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-				DoNotInvoice: metronome.Bool(true),
+				CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DoNotInvoice:                 metronome.Bool(true),
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RecurringSchedule: metronome.V1ContractNewParamsDiscountScheduleRecurringSchedule{
 					AmountDistribution: "DIVIDED",
 					EndingBefore:       time.Now(),
@@ -259,8 +261,9 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 					},
 				},
 				InvoiceSchedule: metronome.V1ContractNewParamsPackageCustomizationsAddCommitInvoiceSchedule{
-					CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-					DoNotInvoice: metronome.Bool(true),
+					CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+					DoNotInvoice:                 metronome.Bool(true),
+					QuantityToFiatConversionRate: metronome.Float(0),
 					RecurringSchedule: metronome.V1ContractNewParamsPackageCustomizationsAddCommitInvoiceScheduleRecurringSchedule{
 						AmountDistribution: "DIVIDED",
 						EndingBefore:       time.Now(),
@@ -445,6 +448,7 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 					ApplySeatIncreaseConfig: metronome.V1ContractNewParamsPackageCustomizationsAddRecurringCommitSubscriptionConfigApplySeatIncreaseConfig{
 						IsProrated: true,
 					},
+					AccessPolicy:              "BILLING_PERIOD_PAID",
 					Allocation:                "INDIVIDUAL",
 					SubscriptionID:            metronome.String("subscription_id"),
 					TemplateSubscriptionAlias: metronome.String("template_subscription_alias"),
@@ -504,6 +508,7 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 					ApplySeatIncreaseConfig: metronome.V1ContractNewParamsPackageCustomizationsAddRecurringCreditSubscriptionConfigApplySeatIncreaseConfig{
 						IsProrated: true,
 					},
+					AccessPolicy:              "BILLING_PERIOD_PAID",
 					Allocation:                "INDIVIDUAL",
 					SubscriptionID:            metronome.String("subscription_id"),
 					TemplateSubscriptionAlias: metronome.String("template_subscription_alias"),
@@ -514,8 +519,9 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 			AddScheduledCharges: []metronome.V1ContractNewParamsPackageCustomizationsAddScheduledCharge{{
 				ProductID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 				Schedule: metronome.V1ContractNewParamsPackageCustomizationsAddScheduledChargeSchedule{
-					CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-					DoNotInvoice: metronome.Bool(true),
+					CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+					DoNotInvoice:                 metronome.Bool(true),
+					QuantityToFiatConversionRate: metronome.Float(0),
 					RecurringSchedule: metronome.V1ContractNewParamsPackageCustomizationsAddScheduledChargeScheduleRecurringSchedule{
 						AmountDistribution: "DIVIDED",
 						EndingBefore:       time.Now(),
@@ -569,10 +575,14 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 				CustomFields: map[string]string{
 					"foo": "string",
 				},
-				Description:            metronome.String("description"),
-				EndingBefore:           metronome.Time(time.Now()),
-				InitialQuantity:        metronome.Float(0),
-				Name:                   metronome.String("name"),
+				Description:     metronome.String("description"),
+				EndingBefore:    metronome.Time(time.Now()),
+				InitialQuantity: metronome.Float(0),
+				Name:            metronome.String("name"),
+				PaymentGateConfig: metronome.V1ContractNewParamsPackageCustomizationsAddSubscriptionPaymentGateConfig{
+					PaymentGateType: "STRIPE",
+					TaxType:         "NONE",
+				},
 				QuantityManagementMode: "SEAT_BASED",
 				SeatConfig: metronome.V1ContractNewParamsPackageCustomizationsAddSubscriptionSeatConfig{
 					InitialSeatIDs:         []string{"string"},
@@ -600,6 +610,11 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 			}},
 			ModifyUsageStatementSchedule: metronome.V1ContractNewParamsPackageCustomizationsModifyUsageStatementSchedule{
 				BillingAnchorDate: metronome.Time(time.Now()),
+			},
+			SetBillingProviderConfiguration: metronome.V1ContractNewParamsPackageCustomizationsSetBillingProviderConfiguration{
+				BillingProvider:                "aws_marketplace",
+				BillingProviderConfigurationID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DeliveryMethod:                 "direct_to_billing_provider",
 			},
 			SetPrepaidBalanceThresholdConfiguration: shared.PrepaidBalanceThresholdConfigurationParam{
 				Commit: shared.PrepaidBalanceThresholdConfigurationCommitParam{
@@ -833,6 +848,7 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 					IsProrated: true,
 				},
 				SubscriptionID: "subscription_id",
+				AccessPolicy:   "BILLING_PERIOD_PAID",
 				Allocation:     "INDIVIDUAL",
 			},
 			TemporaryID: metronome.String("temporary_id"),
@@ -890,6 +906,7 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 					IsProrated: true,
 				},
 				SubscriptionID: "subscription_id",
+				AccessPolicy:   "BILLING_PERIOD_PAID",
 				Allocation:     "INDIVIDUAL",
 			},
 			TemporaryID: metronome.String("temporary_id"),
@@ -922,8 +939,9 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 		ScheduledCharges: []metronome.V1ContractNewParamsScheduledCharge{{
 			ProductID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 			Schedule: metronome.V1ContractNewParamsScheduledChargeSchedule{
-				CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-				DoNotInvoice: metronome.Bool(true),
+				CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DoNotInvoice:                 metronome.Bool(true),
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RecurringSchedule: metronome.V1ContractNewParamsScheduledChargeScheduleRecurringSchedule{
 					AmountDistribution: "DIVIDED",
 					EndingBefore:       time.Now(),
@@ -1009,10 +1027,14 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 			CustomFields: map[string]string{
 				"foo": "string",
 			},
-			Description:            metronome.String("description"),
-			EndingBefore:           metronome.Time(time.Now()),
-			InitialQuantity:        metronome.Float(0),
-			Name:                   metronome.String("name"),
+			Description:     metronome.String("description"),
+			EndingBefore:    metronome.Time(time.Now()),
+			InitialQuantity: metronome.Float(0),
+			Name:            metronome.String("name"),
+			PaymentGateConfig: metronome.V1ContractNewParamsSubscriptionPaymentGateConfig{
+				PaymentGateType: "STRIPE",
+				TaxType:         "NONE",
+			},
 			QuantityManagementMode: "SEAT_BASED",
 			SeatConfig: metronome.V1ContractNewParamsSubscriptionSeatConfig{
 				InitialSeatIDs:         []string{"string"},
@@ -1187,8 +1209,9 @@ func TestV1ContractAmendWithOptionalParams(t *testing.T) {
 				},
 			},
 			InvoiceSchedule: metronome.V1ContractAmendParamsCommitInvoiceSchedule{
-				CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-				DoNotInvoice: metronome.Bool(true),
+				CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DoNotInvoice:                 metronome.Bool(true),
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RecurringSchedule: metronome.V1ContractAmendParamsCommitInvoiceScheduleRecurringSchedule{
 					AmountDistribution: "DIVIDED",
 					EndingBefore:       time.Now(),
@@ -1271,8 +1294,9 @@ func TestV1ContractAmendWithOptionalParams(t *testing.T) {
 		Discounts: []metronome.V1ContractAmendParamsDiscount{{
 			ProductID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 			Schedule: metronome.V1ContractAmendParamsDiscountSchedule{
-				CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-				DoNotInvoice: metronome.Bool(true),
+				CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DoNotInvoice:                 metronome.Bool(true),
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RecurringSchedule: metronome.V1ContractAmendParamsDiscountScheduleRecurringSchedule{
 					AmountDistribution: "DIVIDED",
 					EndingBefore:       time.Now(),
@@ -1374,8 +1398,9 @@ func TestV1ContractAmendWithOptionalParams(t *testing.T) {
 		ScheduledCharges: []metronome.V1ContractAmendParamsScheduledCharge{{
 			ProductID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 			Schedule: metronome.V1ContractAmendParamsScheduledChargeSchedule{
-				CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-				DoNotInvoice: metronome.Bool(true),
+				CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DoNotInvoice:                 metronome.Bool(true),
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RecurringSchedule: metronome.V1ContractAmendParamsScheduledChargeScheduleRecurringSchedule{
 					AmountDistribution: "DIVIDED",
 					EndingBefore:       time.Now(),
@@ -1550,6 +1575,32 @@ func TestV1ContractGetSubscriptionSeatsHistoryWithOptionalParams(t *testing.T) {
 		EndingBefore:   metronome.Time(time.Now()),
 		Limit:          metronome.Int(10),
 		StartingAt:     metronome.Time(time.Now()),
+	})
+	if err != nil {
+		var apierr *metronome.Error
+		if errors.As(err, &apierr) {
+			t.Log(string(apierr.DumpRequest(true)))
+		}
+		t.Fatalf("err should be nil: %s", err.Error())
+	}
+}
+
+func TestV1ContractGetSubscriptionStatus(t *testing.T) {
+	baseURL := "http://localhost:4010"
+	if envURL, ok := os.LookupEnv("TEST_API_BASE_URL"); ok {
+		baseURL = envURL
+	}
+	if !testutil.CheckTestServer(t, baseURL) {
+		return
+	}
+	client := metronome.NewClient(
+		option.WithBaseURL(baseURL),
+		option.WithBearerToken("My Bearer Token"),
+	)
+	_, err := client.V1.Contracts.GetSubscriptionStatus(context.TODO(), metronome.V1ContractGetSubscriptionStatusParams{
+		ContractID:     "da4fe8ae-3f52-4bca-aadb-1ac21fbaaa2a",
+		CustomerID:     "0353d10f-9f86-4efb-aeb2-8f207bdfdb4c",
+		SubscriptionID: "2c92a8fa-8c44-4f24-a583-43c447735f62",
 	})
 	if err != nil {
 		var apierr *metronome.Error

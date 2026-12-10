@@ -830,12 +830,20 @@ func (r *CommitSpendTrackerAttributes) UnmarshalJSON(data []byte) error {
 // The subscription configuration for this commit, if it was generated from a
 // recurring commit with a subscription attached.
 type CommitSubscriptionConfig struct {
+	// Controls when a customer can access this commit when the attached subscription
+	// is payment-gated. `BILLING_PERIOD_PAID` releases the commit after payment for
+	// its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY` releases the commit after
+	// the first payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy"`
 	// Any of "INDIVIDUAL", "POOLED".
 	Allocation              string                                          `json:"allocation"`
 	ApplySeatIncreaseConfig CommitSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config"`
 	SubscriptionID          string                                          `json:"subscription_id" format:"uuid"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		AccessPolicy            respjson.Field
 		Allocation              respjson.Field
 		ApplySeatIncreaseConfig respjson.Field
 		SubscriptionID          respjson.Field
@@ -1442,8 +1450,8 @@ type ContractCustomerBillingProviderConfiguration struct {
 	BillingProvider string `json:"billing_provider" api:"required"`
 	// Configuration for the billing provider. The structure of this object is specific
 	// to the billing provider.
-	Configuration ContractCustomerBillingProviderConfigurationConfiguration `json:"configuration" api:"required"`
-	CustomerID    string                                                    `json:"customer_id" api:"required" format:"uuid"`
+	Configuration map[string]any `json:"configuration" api:"required"`
+	CustomerID    string         `json:"customer_id" api:"required" format:"uuid"`
 	// The method to use for delivering invoices to this customer.
 	//
 	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
@@ -1477,33 +1485,6 @@ type ContractCustomerBillingProviderConfiguration struct {
 // Returns the unmodified JSON received from the API
 func (r ContractCustomerBillingProviderConfiguration) RawJSON() string { return r.JSON.raw }
 func (r *ContractCustomerBillingProviderConfiguration) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// Configuration for the billing provider. The structure of this object is specific
-// to the billing provider.
-type ContractCustomerBillingProviderConfigurationConfiguration struct {
-	// AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-	// with `aws_license_arn`.
-	AwsCustomerAccountID string `json:"aws_customer_account_id"`
-	// AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-	// this purchase. Must be sent together with `aws_customer_account_id`.
-	AwsLicenseArn string         `json:"aws_license_arn"`
-	ExtraFields   map[string]any `json:"" api:"extrafields"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		AwsCustomerAccountID respjson.Field
-		AwsLicenseArn        respjson.Field
-		ExtraFields          map[string]respjson.Field
-		raw                  string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r ContractCustomerBillingProviderConfigurationConfiguration) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *ContractCustomerBillingProviderConfigurationConfiguration) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -2669,8 +2650,8 @@ type ContractV2BillingProviderConfigurationScheduleBillingProviderConfiguration 
 	BillingProvider string `json:"billing_provider" api:"required"`
 	// Configuration for the billing provider. The structure of this object is specific
 	// to the billing provider.
-	Configuration ContractV2BillingProviderConfigurationScheduleBillingProviderConfigurationConfiguration `json:"configuration" api:"required"`
-	CustomerID    string                                                                                  `json:"customer_id" api:"required" format:"uuid"`
+	Configuration map[string]any `json:"configuration" api:"required"`
+	CustomerID    string         `json:"customer_id" api:"required" format:"uuid"`
 	// The method to use for delivering invoices to this customer.
 	//
 	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
@@ -2706,33 +2687,6 @@ func (r ContractV2BillingProviderConfigurationScheduleBillingProviderConfigurati
 	return r.JSON.raw
 }
 func (r *ContractV2BillingProviderConfigurationScheduleBillingProviderConfiguration) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// Configuration for the billing provider. The structure of this object is specific
-// to the billing provider.
-type ContractV2BillingProviderConfigurationScheduleBillingProviderConfigurationConfiguration struct {
-	// AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-	// with `aws_license_arn`.
-	AwsCustomerAccountID string `json:"aws_customer_account_id"`
-	// AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-	// this purchase. Must be sent together with `aws_customer_account_id`.
-	AwsLicenseArn string         `json:"aws_license_arn"`
-	ExtraFields   map[string]any `json:"" api:"extrafields"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		AwsCustomerAccountID respjson.Field
-		AwsLicenseArn        respjson.Field
-		ExtraFields          map[string]respjson.Field
-		raw                  string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r ContractV2BillingProviderConfigurationScheduleBillingProviderConfigurationConfiguration) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *ContractV2BillingProviderConfigurationScheduleBillingProviderConfigurationConfiguration) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3213,8 +3167,8 @@ type ContractV2CustomerBillingProviderConfiguration struct {
 	BillingProvider string `json:"billing_provider" api:"required"`
 	// Configuration for the billing provider. The structure of this object is specific
 	// to the billing provider.
-	Configuration ContractV2CustomerBillingProviderConfigurationConfiguration `json:"configuration" api:"required"`
-	CustomerID    string                                                      `json:"customer_id" api:"required" format:"uuid"`
+	Configuration map[string]any `json:"configuration" api:"required"`
+	CustomerID    string         `json:"customer_id" api:"required" format:"uuid"`
 	// The method to use for delivering invoices to this customer.
 	//
 	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
@@ -3248,33 +3202,6 @@ type ContractV2CustomerBillingProviderConfiguration struct {
 // Returns the unmodified JSON received from the API
 func (r ContractV2CustomerBillingProviderConfiguration) RawJSON() string { return r.JSON.raw }
 func (r *ContractV2CustomerBillingProviderConfiguration) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// Configuration for the billing provider. The structure of this object is specific
-// to the billing provider.
-type ContractV2CustomerBillingProviderConfigurationConfiguration struct {
-	// AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-	// with `aws_license_arn`.
-	AwsCustomerAccountID string `json:"aws_customer_account_id"`
-	// AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-	// this purchase. Must be sent together with `aws_customer_account_id`.
-	AwsLicenseArn string         `json:"aws_license_arn"`
-	ExtraFields   map[string]any `json:"" api:"extrafields"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		AwsCustomerAccountID respjson.Field
-		AwsLicenseArn        respjson.Field
-		ExtraFields          map[string]respjson.Field
-		raw                  string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r ContractV2CustomerBillingProviderConfigurationConfiguration) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *ContractV2CustomerBillingProviderConfigurationConfiguration) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4253,16 +4180,20 @@ type ContractV2Subscription struct {
 	// unit instead of the fiat currency.
 	CustomCreditTypeID string `json:"custom_credit_type_id" format:"uuid"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields     map[string]string `json:"custom_fields"`
-	Description      string            `json:"description"`
-	EndingBefore     time.Time         `json:"ending_before" format:"date-time"`
-	FiatCreditTypeID string            `json:"fiat_credit_type_id" format:"uuid"`
-	Name             string            `json:"name"`
+	CustomFields      map[string]string                       `json:"custom_fields"`
+	Description       string                                  `json:"description"`
+	EndingBefore      time.Time                               `json:"ending_before" format:"date-time"`
+	FiatCreditTypeID  string                                  `json:"fiat_credit_type_id" format:"uuid"`
+	Name              string                                  `json:"name"`
+	PaidQuantity      float64                                 `json:"paid_quantity"`
+	PaymentGateConfig ContractV2SubscriptionPaymentGateConfig `json:"payment_gate_config"`
 	// Custom fields from the subscription product referenced by
 	// `subscription_rate.product`. These are distinct from the subscription instance's
 	// `custom_fields`.
 	ProductCustomFields map[string]string                `json:"product_custom_fields"`
 	SeatConfig          ContractV2SubscriptionSeatConfig `json:"seat_config"`
+	// Any of "NOT_STARTED", "INCOMPLETE", "ACTIVE", "UNPAID", "ENDED".
+	Status string `json:"status"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		BillingPeriods         respjson.Field
@@ -4281,8 +4212,11 @@ type ContractV2Subscription struct {
 		EndingBefore           respjson.Field
 		FiatCreditTypeID       respjson.Field
 		Name                   respjson.Field
+		PaidQuantity           respjson.Field
+		PaymentGateConfig      respjson.Field
 		ProductCustomFields    respjson.Field
 		SeatConfig             respjson.Field
+		Status                 respjson.Field
 		ExtraFields            map[string]respjson.Field
 		raw                    string
 	} `json:"-"`
@@ -4489,6 +4423,30 @@ type ContractV2SubscriptionBillingCycleConfig struct {
 // Returns the unmodified JSON received from the API
 func (r ContractV2SubscriptionBillingCycleConfig) RawJSON() string { return r.JSON.raw }
 func (r *ContractV2SubscriptionBillingCycleConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type ContractV2SubscriptionPaymentGateConfig struct {
+	// Successful Stripe payment gates access to the subscription.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type" api:"required"`
+	// Determines whether Stripe calculates tax for the payment-gated subscription.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PaymentGateType respjson.Field
+		TaxType         respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r ContractV2SubscriptionPaymentGateConfig) RawJSON() string { return r.JSON.raw }
+func (r *ContractV2SubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -5761,12 +5719,20 @@ func (r *CreditRolledOverFrom) UnmarshalJSON(data []byte) error {
 // The subscription configuration for this credit, if it was generated from a
 // recurring credit with a subscription attached.
 type CreditSubscriptionConfig struct {
+	// Controls when a customer can access this credit when the attached subscription
+	// is payment-gated. `BILLING_PERIOD_PAID` releases the credit after payment for
+	// its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY` releases the credit after
+	// the first payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy"`
 	// Any of "INDIVIDUAL", "POOLED".
 	Allocation              string                                          `json:"allocation"`
 	ApplySeatIncreaseConfig CreditSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config"`
 	SubscriptionID          string                                          `json:"subscription_id" format:"uuid"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
+		AccessPolicy            respjson.Field
 		Allocation              respjson.Field
 		ApplySeatIncreaseConfig respjson.Field
 		SubscriptionID          respjson.Field
@@ -7709,11 +7675,20 @@ type RecurringCommitSubscriptionConfig struct {
 	Allocation              RecurringCommitSubscriptionConfigAllocation              `json:"allocation" api:"required"`
 	ApplySeatIncreaseConfig RecurringCommitSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config" api:"required"`
 	SubscriptionID          string                                                   `json:"subscription_id" api:"required" format:"uuid"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+	// each balance after payment for its billing period.
+	// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+	// payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy RecurringCommitSubscriptionConfigAccessPolicy `json:"access_policy"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Allocation              respjson.Field
 		ApplySeatIncreaseConfig respjson.Field
 		SubscriptionID          respjson.Field
+		AccessPolicy            respjson.Field
 		ExtraFields             map[string]respjson.Field
 		raw                     string
 	} `json:"-"`
@@ -7748,6 +7723,18 @@ func (r RecurringCommitSubscriptionConfigApplySeatIncreaseConfig) RawJSON() stri
 func (r *RecurringCommitSubscriptionConfigApplySeatIncreaseConfig) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+// Controls when a customer can access recurring commit or credit child balances
+// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+// each balance after payment for its billing period.
+// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+// payment.
+type RecurringCommitSubscriptionConfigAccessPolicy string
+
+const (
+	RecurringCommitSubscriptionConfigAccessPolicyBillingPeriodPaid            RecurringCommitSubscriptionConfigAccessPolicy = "BILLING_PERIOD_PAID"
+	RecurringCommitSubscriptionConfigAccessPolicyInitialBillingPeriodPaidOnly RecurringCommitSubscriptionConfigAccessPolicy = "INITIAL_BILLING_PERIOD_PAID_ONLY"
+)
 
 type ScheduledCharge struct {
 	ID         string                 `json:"id" api:"required" format:"uuid"`
@@ -8231,16 +8218,20 @@ type Subscription struct {
 	// unit instead of the fiat currency.
 	CustomCreditTypeID string `json:"custom_credit_type_id" format:"uuid"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields     map[string]string `json:"custom_fields"`
-	Description      string            `json:"description"`
-	EndingBefore     time.Time         `json:"ending_before" format:"date-time"`
-	FiatCreditTypeID string            `json:"fiat_credit_type_id" format:"uuid"`
-	Name             string            `json:"name"`
+	CustomFields      map[string]string             `json:"custom_fields"`
+	Description       string                        `json:"description"`
+	EndingBefore      time.Time                     `json:"ending_before" format:"date-time"`
+	FiatCreditTypeID  string                        `json:"fiat_credit_type_id" format:"uuid"`
+	Name              string                        `json:"name"`
+	PaidQuantity      float64                       `json:"paid_quantity"`
+	PaymentGateConfig SubscriptionPaymentGateConfig `json:"payment_gate_config"`
 	// Custom fields from the subscription product referenced by
 	// `subscription_rate.product`. These are distinct from the subscription instance's
 	// `custom_fields`.
 	ProductCustomFields map[string]string      `json:"product_custom_fields"`
 	SeatConfig          SubscriptionSeatConfig `json:"seat_config"`
+	// Any of "NOT_STARTED", "INCOMPLETE", "ACTIVE", "UNPAID", "ENDED".
+	Status SubscriptionStatus `json:"status"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		BillingPeriods         respjson.Field
@@ -8259,8 +8250,11 @@ type Subscription struct {
 		EndingBefore           respjson.Field
 		FiatCreditTypeID       respjson.Field
 		Name                   respjson.Field
+		PaidQuantity           respjson.Field
+		PaymentGateConfig      respjson.Field
 		ProductCustomFields    respjson.Field
 		SeatConfig             respjson.Field
+		Status                 respjson.Field
 		ExtraFields            map[string]respjson.Field
 		raw                    string
 	} `json:"-"`
@@ -8494,6 +8488,30 @@ func (r *SubscriptionBillingCycleConfig) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type SubscriptionPaymentGateConfig struct {
+	// Successful Stripe payment gates access to the subscription.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type" api:"required"`
+	// Determines whether Stripe calculates tax for the payment-gated subscription.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PaymentGateType respjson.Field
+		TaxType         respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r SubscriptionPaymentGateConfig) RawJSON() string { return r.JSON.raw }
+func (r *SubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 type SubscriptionSeatConfig struct {
 	// The property name, sent on usage events, that identifies the seat ID associated
 	// with the usage event. For example, the property name might be seat_id or
@@ -8515,6 +8533,16 @@ func (r SubscriptionSeatConfig) RawJSON() string { return r.JSON.raw }
 func (r *SubscriptionSeatConfig) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
+
+type SubscriptionStatus string
+
+const (
+	SubscriptionStatusNotStarted SubscriptionStatus = "NOT_STARTED"
+	SubscriptionStatusIncomplete SubscriptionStatus = "INCOMPLETE"
+	SubscriptionStatusActive     SubscriptionStatus = "ACTIVE"
+	SubscriptionStatusUnpaid     SubscriptionStatus = "UNPAID"
+	SubscriptionStatusEnded      SubscriptionStatus = "ENDED"
+)
 
 type Tier struct {
 	Price float64 `json:"price" api:"required"`

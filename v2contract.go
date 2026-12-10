@@ -438,15 +438,19 @@ func (r *V2ContractEditResponseDataEditAddCommitProduct) UnmarshalJSON(data []by
 type V2ContractEditResponseDataEditAddCommitInvoiceSchedule struct {
 	CreditType shared.CreditTypeData `json:"credit_type"`
 	// If true, this schedule will not generate an invoice.
-	DoNotInvoice  bool                                                                 `json:"do_not_invoice"`
-	ScheduleItems []V2ContractEditResponseDataEditAddCommitInvoiceScheduleScheduleItem `json:"schedule_items"`
+	DoNotInvoice bool `json:"do_not_invoice"`
+	// Fiat minor units (for example, USD cents) charged per unused native unit of a
+	// quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64                                                              `json:"quantity_to_fiat_conversion_rate"`
+	ScheduleItems                []V2ContractEditResponseDataEditAddCommitInvoiceScheduleScheduleItem `json:"schedule_items"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreditType    respjson.Field
-		DoNotInvoice  respjson.Field
-		ScheduleItems respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		CreditType                   respjson.Field
+		DoNotInvoice                 respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		ScheduleItems                respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -1405,16 +1409,20 @@ type V2ContractEditResponseDataEditAddSubscription struct {
 	// unit instead of the fiat currency.
 	CustomCreditTypeID string `json:"custom_credit_type_id" format:"uuid"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields     map[string]string `json:"custom_fields"`
-	Description      string            `json:"description"`
-	EndingBefore     time.Time         `json:"ending_before" format:"date-time"`
-	FiatCreditTypeID string            `json:"fiat_credit_type_id" format:"uuid"`
-	Name             string            `json:"name"`
+	CustomFields      map[string]string                                              `json:"custom_fields"`
+	Description       string                                                         `json:"description"`
+	EndingBefore      time.Time                                                      `json:"ending_before" format:"date-time"`
+	FiatCreditTypeID  string                                                         `json:"fiat_credit_type_id" format:"uuid"`
+	Name              string                                                         `json:"name"`
+	PaidQuantity      float64                                                        `json:"paid_quantity"`
+	PaymentGateConfig V2ContractEditResponseDataEditAddSubscriptionPaymentGateConfig `json:"payment_gate_config"`
 	// Custom fields from the subscription product referenced by
 	// `subscription_rate.product`. These are distinct from the subscription instance's
 	// `custom_fields`.
 	ProductCustomFields map[string]string                                       `json:"product_custom_fields"`
 	SeatConfig          V2ContractEditResponseDataEditAddSubscriptionSeatConfig `json:"seat_config"`
+	// Any of "NOT_STARTED", "INCOMPLETE", "ACTIVE", "UNPAID", "ENDED".
+	Status string `json:"status"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		BillingPeriods         respjson.Field
@@ -1433,8 +1441,11 @@ type V2ContractEditResponseDataEditAddSubscription struct {
 		EndingBefore           respjson.Field
 		FiatCreditTypeID       respjson.Field
 		Name                   respjson.Field
+		PaidQuantity           respjson.Field
+		PaymentGateConfig      respjson.Field
 		ProductCustomFields    respjson.Field
 		SeatConfig             respjson.Field
+		Status                 respjson.Field
 		ExtraFields            map[string]respjson.Field
 		raw                    string
 	} `json:"-"`
@@ -1659,6 +1670,32 @@ func (r V2ContractEditResponseDataEditAddSubscriptionBillingCycleConfig) RawJSON
 	return r.JSON.raw
 }
 func (r *V2ContractEditResponseDataEditAddSubscriptionBillingCycleConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V2ContractEditResponseDataEditAddSubscriptionPaymentGateConfig struct {
+	// Successful Stripe payment gates access to the subscription.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type" api:"required"`
+	// Determines whether Stripe calculates tax for the payment-gated subscription.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PaymentGateType respjson.Field
+		TaxType         respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V2ContractEditResponseDataEditAddSubscriptionPaymentGateConfig) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *V2ContractEditResponseDataEditAddSubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1923,16 +1960,20 @@ func (r *V2ContractEditResponseDataEditUpdateCommitAccessScheduleUpdateScheduleI
 }
 
 type V2ContractEditResponseDataEditUpdateCommitInvoiceSchedule struct {
-	AddScheduleItems    []V2ContractEditResponseDataEditUpdateCommitInvoiceScheduleAddScheduleItem    `json:"add_schedule_items"`
-	RemoveScheduleItems []V2ContractEditResponseDataEditUpdateCommitInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items"`
-	UpdateScheduleItems []V2ContractEditResponseDataEditUpdateCommitInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items"`
+	AddScheduleItems []V2ContractEditResponseDataEditUpdateCommitInvoiceScheduleAddScheduleItem `json:"add_schedule_items"`
+	// Updated fiat minor units (for example, USD cents) charged per unused native unit
+	// of a quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64                                                                       `json:"quantity_to_fiat_conversion_rate"`
+	RemoveScheduleItems          []V2ContractEditResponseDataEditUpdateCommitInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items"`
+	UpdateScheduleItems          []V2ContractEditResponseDataEditUpdateCommitInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		AddScheduleItems    respjson.Field
-		RemoveScheduleItems respjson.Field
-		UpdateScheduleItems respjson.Field
-		ExtraFields         map[string]respjson.Field
-		raw                 string
+		AddScheduleItems             respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		RemoveScheduleItems          respjson.Field
+		UpdateScheduleItems          respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -2191,6 +2232,11 @@ type V2ContractEditResponseDataEditUpdateDiscountSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice bool `json:"do_not_invoice"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate float64 `json:"quantity_to_fiat_conversion_rate"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -2199,12 +2245,13 @@ type V2ContractEditResponseDataEditUpdateDiscountSchedule struct {
 	ScheduleItems []V2ContractEditResponseDataEditUpdateDiscountScheduleScheduleItem `json:"schedule_items"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreditTypeID      respjson.Field
-		DoNotInvoice      respjson.Field
-		RecurringSchedule respjson.Field
-		ScheduleItems     respjson.Field
-		ExtraFields       map[string]respjson.Field
-		raw               string
+		CreditTypeID                 respjson.Field
+		DoNotInvoice                 respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		RecurringSchedule            respjson.Field
+		ScheduleItems                respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -2782,16 +2829,20 @@ func (r *V2ContractEditResponseDataEditUpdateScheduledCharge) UnmarshalJSON(data
 }
 
 type V2ContractEditResponseDataEditUpdateScheduledChargeInvoiceSchedule struct {
-	AddScheduleItems    []V2ContractEditResponseDataEditUpdateScheduledChargeInvoiceScheduleAddScheduleItem    `json:"add_schedule_items"`
-	RemoveScheduleItems []V2ContractEditResponseDataEditUpdateScheduledChargeInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items"`
-	UpdateScheduleItems []V2ContractEditResponseDataEditUpdateScheduledChargeInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items"`
+	AddScheduleItems []V2ContractEditResponseDataEditUpdateScheduledChargeInvoiceScheduleAddScheduleItem `json:"add_schedule_items"`
+	// Updated fiat minor units (for example, USD cents) charged per unused native unit
+	// of a quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64                                                                                `json:"quantity_to_fiat_conversion_rate"`
+	RemoveScheduleItems          []V2ContractEditResponseDataEditUpdateScheduledChargeInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items"`
+	UpdateScheduleItems          []V2ContractEditResponseDataEditUpdateScheduledChargeInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		AddScheduleItems    respjson.Field
-		RemoveScheduleItems respjson.Field
-		UpdateScheduleItems respjson.Field
-		ExtraFields         map[string]respjson.Field
-		raw                 string
+		AddScheduleItems             respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		RemoveScheduleItems          respjson.Field
+		UpdateScheduleItems          respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -3340,15 +3391,19 @@ func (r *V2ContractGetEditHistoryResponseDataAddCommitProduct) UnmarshalJSON(dat
 type V2ContractGetEditHistoryResponseDataAddCommitInvoiceSchedule struct {
 	CreditType shared.CreditTypeData `json:"credit_type"`
 	// If true, this schedule will not generate an invoice.
-	DoNotInvoice  bool                                                                       `json:"do_not_invoice"`
-	ScheduleItems []V2ContractGetEditHistoryResponseDataAddCommitInvoiceScheduleScheduleItem `json:"schedule_items"`
+	DoNotInvoice bool `json:"do_not_invoice"`
+	// Fiat minor units (for example, USD cents) charged per unused native unit of a
+	// quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64                                                                    `json:"quantity_to_fiat_conversion_rate"`
+	ScheduleItems                []V2ContractGetEditHistoryResponseDataAddCommitInvoiceScheduleScheduleItem `json:"schedule_items"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreditType    respjson.Field
-		DoNotInvoice  respjson.Field
-		ScheduleItems respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		CreditType                   respjson.Field
+		DoNotInvoice                 respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		ScheduleItems                respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -4323,16 +4378,20 @@ type V2ContractGetEditHistoryResponseDataAddSubscription struct {
 	// unit instead of the fiat currency.
 	CustomCreditTypeID string `json:"custom_credit_type_id" format:"uuid"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields     map[string]string `json:"custom_fields"`
-	Description      string            `json:"description"`
-	EndingBefore     time.Time         `json:"ending_before" format:"date-time"`
-	FiatCreditTypeID string            `json:"fiat_credit_type_id" format:"uuid"`
-	Name             string            `json:"name"`
+	CustomFields      map[string]string                                                    `json:"custom_fields"`
+	Description       string                                                               `json:"description"`
+	EndingBefore      time.Time                                                            `json:"ending_before" format:"date-time"`
+	FiatCreditTypeID  string                                                               `json:"fiat_credit_type_id" format:"uuid"`
+	Name              string                                                               `json:"name"`
+	PaidQuantity      float64                                                              `json:"paid_quantity"`
+	PaymentGateConfig V2ContractGetEditHistoryResponseDataAddSubscriptionPaymentGateConfig `json:"payment_gate_config"`
 	// Custom fields from the subscription product referenced by
 	// `subscription_rate.product`. These are distinct from the subscription instance's
 	// `custom_fields`.
 	ProductCustomFields map[string]string                                             `json:"product_custom_fields"`
 	SeatConfig          V2ContractGetEditHistoryResponseDataAddSubscriptionSeatConfig `json:"seat_config"`
+	// Any of "NOT_STARTED", "INCOMPLETE", "ACTIVE", "UNPAID", "ENDED".
+	Status string `json:"status"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		BillingPeriods         respjson.Field
@@ -4351,8 +4410,11 @@ type V2ContractGetEditHistoryResponseDataAddSubscription struct {
 		EndingBefore           respjson.Field
 		FiatCreditTypeID       respjson.Field
 		Name                   respjson.Field
+		PaidQuantity           respjson.Field
+		PaymentGateConfig      respjson.Field
 		ProductCustomFields    respjson.Field
 		SeatConfig             respjson.Field
+		Status                 respjson.Field
 		ExtraFields            map[string]respjson.Field
 		raw                    string
 	} `json:"-"`
@@ -4579,6 +4641,32 @@ func (r V2ContractGetEditHistoryResponseDataAddSubscriptionBillingCycleConfig) R
 	return r.JSON.raw
 }
 func (r *V2ContractGetEditHistoryResponseDataAddSubscriptionBillingCycleConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V2ContractGetEditHistoryResponseDataAddSubscriptionPaymentGateConfig struct {
+	// Successful Stripe payment gates access to the subscription.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type" api:"required"`
+	// Determines whether Stripe calculates tax for the payment-gated subscription.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PaymentGateType respjson.Field
+		TaxType         respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V2ContractGetEditHistoryResponseDataAddSubscriptionPaymentGateConfig) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *V2ContractGetEditHistoryResponseDataAddSubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -4849,16 +4937,20 @@ func (r *V2ContractGetEditHistoryResponseDataUpdateCommitAccessScheduleUpdateSch
 }
 
 type V2ContractGetEditHistoryResponseDataUpdateCommitInvoiceSchedule struct {
-	AddScheduleItems    []V2ContractGetEditHistoryResponseDataUpdateCommitInvoiceScheduleAddScheduleItem    `json:"add_schedule_items"`
-	RemoveScheduleItems []V2ContractGetEditHistoryResponseDataUpdateCommitInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items"`
-	UpdateScheduleItems []V2ContractGetEditHistoryResponseDataUpdateCommitInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items"`
+	AddScheduleItems []V2ContractGetEditHistoryResponseDataUpdateCommitInvoiceScheduleAddScheduleItem `json:"add_schedule_items"`
+	// Updated fiat minor units (for example, USD cents) charged per unused native unit
+	// of a quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64                                                                             `json:"quantity_to_fiat_conversion_rate"`
+	RemoveScheduleItems          []V2ContractGetEditHistoryResponseDataUpdateCommitInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items"`
+	UpdateScheduleItems          []V2ContractGetEditHistoryResponseDataUpdateCommitInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		AddScheduleItems    respjson.Field
-		RemoveScheduleItems respjson.Field
-		UpdateScheduleItems respjson.Field
-		ExtraFields         map[string]respjson.Field
-		raw                 string
+		AddScheduleItems             respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		RemoveScheduleItems          respjson.Field
+		UpdateScheduleItems          respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -5119,6 +5211,11 @@ type V2ContractGetEditHistoryResponseDataUpdateDiscountSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice bool `json:"do_not_invoice"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate float64 `json:"quantity_to_fiat_conversion_rate"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -5127,12 +5224,13 @@ type V2ContractGetEditHistoryResponseDataUpdateDiscountSchedule struct {
 	ScheduleItems []V2ContractGetEditHistoryResponseDataUpdateDiscountScheduleScheduleItem `json:"schedule_items"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreditTypeID      respjson.Field
-		DoNotInvoice      respjson.Field
-		RecurringSchedule respjson.Field
-		ScheduleItems     respjson.Field
-		ExtraFields       map[string]respjson.Field
-		raw               string
+		CreditTypeID                 respjson.Field
+		DoNotInvoice                 respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		RecurringSchedule            respjson.Field
+		ScheduleItems                respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -5718,16 +5816,20 @@ func (r *V2ContractGetEditHistoryResponseDataUpdateScheduledCharge) UnmarshalJSO
 }
 
 type V2ContractGetEditHistoryResponseDataUpdateScheduledChargeInvoiceSchedule struct {
-	AddScheduleItems    []V2ContractGetEditHistoryResponseDataUpdateScheduledChargeInvoiceScheduleAddScheduleItem    `json:"add_schedule_items"`
-	RemoveScheduleItems []V2ContractGetEditHistoryResponseDataUpdateScheduledChargeInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items"`
-	UpdateScheduleItems []V2ContractGetEditHistoryResponseDataUpdateScheduledChargeInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items"`
+	AddScheduleItems []V2ContractGetEditHistoryResponseDataUpdateScheduledChargeInvoiceScheduleAddScheduleItem `json:"add_schedule_items"`
+	// Updated fiat minor units (for example, USD cents) charged per unused native unit
+	// of a quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64                                                                                      `json:"quantity_to_fiat_conversion_rate"`
+	RemoveScheduleItems          []V2ContractGetEditHistoryResponseDataUpdateScheduledChargeInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items"`
+	UpdateScheduleItems          []V2ContractGetEditHistoryResponseDataUpdateScheduledChargeInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		AddScheduleItems    respjson.Field
-		RemoveScheduleItems respjson.Field
-		UpdateScheduleItems respjson.Field
-		ExtraFields         map[string]respjson.Field
-		raw                 string
+		AddScheduleItems             respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		RemoveScheduleItems          respjson.Field
+		UpdateScheduleItems          respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -6285,8 +6387,8 @@ type V2ContractEditParamsAddCommit struct {
 	// commit specific overrides.
 	TemporaryID param.Opt[string] `json:"temporary_id,omitzero"`
 	// Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-	// commits only one schedule item is allowed and amount must match invoice_schedule
-	// total.
+	// commits only one schedule item is allowed. Spend access must match the invoice
+	// total; quantity access specifies the committed quantity units.
 	AccessSchedule V2ContractEditParamsAddCommitAccessSchedule `json:"access_schedule,omitzero"`
 	// Which products the commit applies to. If applicable_product_ids,
 	// applicable_product_tags or specifiers are not provided, the commit applies to
@@ -6300,10 +6402,11 @@ type V2ContractEditParamsAddCommit struct {
 	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for commit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
-	// Required for "POSTPAID" commits: the true up invoice will be generated at this
-	// time and only one schedule item is allowed; the total must match access_schedule
-	// amount. Optional for "PREPAID" commits: if not provided, this will be a
-	// "complimentary" commit with no invoice.
+	// Required for "POSTPAID" commits: one true-up invoice date at or after access
+	// ends. Spend totals must match access; quantity commits require
+	// quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+	// access quantity times the conversion rate. Optional for "PREPAID" commits: if
+	// not provided, this will be a "complimentary" commit with no invoice.
 	InvoiceSchedule V2ContractEditParamsAddCommitInvoiceSchedule `json:"invoice_schedule,omitzero"`
 	// optionally payment gate this commit
 	PaymentGateConfig V2ContractEditParamsAddCommitPaymentGateConfig `json:"payment_gate_config,omitzero"`
@@ -6339,8 +6442,8 @@ func init() {
 }
 
 // Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-// commits only one schedule item is allowed and amount must match invoice_schedule
-// total.
+// commits only one schedule item is allowed. Spend access must match the invoice
+// total; quantity access specifies the committed quantity units.
 //
 // The property ScheduleItems is required.
 type V2ContractEditParamsAddCommitAccessSchedule struct {
@@ -6387,16 +6490,22 @@ func (r *V2ContractEditParamsAddCommitAccessScheduleScheduleItem) UnmarshalJSON(
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Required for "POSTPAID" commits: the true up invoice will be generated at this
-// time and only one schedule item is allowed; the total must match access_schedule
-// amount. Optional for "PREPAID" commits: if not provided, this will be a
-// "complimentary" commit with no invoice.
+// Required for "POSTPAID" commits: one true-up invoice date at or after access
+// ends. Spend totals must match access; quantity commits require
+// quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+// access quantity times the conversion rate. Optional for "PREPAID" commits: if
+// not provided, this will be a "complimentary" commit with no invoice.
 type V2ContractEditParamsAddCommitInvoiceSchedule struct {
 	// Defaults to USD (cents) if not passed.
 	CreditTypeID param.Opt[string] `json:"credit_type_id,omitzero" format:"uuid"`
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -6733,6 +6842,11 @@ type V2ContractEditParamsAddDiscountSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -7252,6 +7366,14 @@ type V2ContractEditParamsAddRecurringCommitSubscriptionConfig struct {
 	ApplySeatIncreaseConfig V2ContractEditParamsAddRecurringCommitSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config,omitzero" api:"required"`
 	// ID of the subscription to configure on the recurring commit/credit.
 	SubscriptionID string `json:"subscription_id" api:"required"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+	// each balance after payment for its billing period.
+	// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+	// payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy,omitzero"`
 	// If set to POOLED, allocation added per seat is pooled across the account. If set
 	// to INDIVIDUAL, each seat in the subscription will have its own allocation.
 	//
@@ -7269,6 +7391,9 @@ func (r *V2ContractEditParamsAddRecurringCommitSubscriptionConfig) UnmarshalJSON
 }
 
 func init() {
+	apijson.RegisterFieldValidator[V2ContractEditParamsAddRecurringCommitSubscriptionConfig](
+		"access_policy", "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY",
+	)
 	apijson.RegisterFieldValidator[V2ContractEditParamsAddRecurringCommitSubscriptionConfig](
 		"allocation", "POOLED", "INDIVIDUAL",
 	)
@@ -7485,6 +7610,14 @@ type V2ContractEditParamsAddRecurringCreditSubscriptionConfig struct {
 	ApplySeatIncreaseConfig V2ContractEditParamsAddRecurringCreditSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config,omitzero" api:"required"`
 	// ID of the subscription to configure on the recurring commit/credit.
 	SubscriptionID string `json:"subscription_id" api:"required"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+	// each balance after payment for its billing period.
+	// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+	// payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy,omitzero"`
 	// If set to POOLED, allocation added per seat is pooled across the account. If set
 	// to INDIVIDUAL, each seat in the subscription will have its own allocation.
 	//
@@ -7502,6 +7635,9 @@ func (r *V2ContractEditParamsAddRecurringCreditSubscriptionConfig) UnmarshalJSON
 }
 
 func init() {
+	apijson.RegisterFieldValidator[V2ContractEditParamsAddRecurringCreditSubscriptionConfig](
+		"access_policy", "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY",
+	)
 	apijson.RegisterFieldValidator[V2ContractEditParamsAddRecurringCreditSubscriptionConfig](
 		"allocation", "POOLED", "INDIVIDUAL",
 	)
@@ -7683,6 +7819,11 @@ type V2ContractEditParamsAddScheduledChargeSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -7852,7 +7993,8 @@ type V2ContractEditParamsAddSubscription struct {
 	TemporaryID        param.Opt[string]                                     `json:"temporary_id,omitzero"`
 	BillingCycleConfig V2ContractEditParamsAddSubscriptionBillingCycleConfig `json:"billing_cycle_config,omitzero"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields map[string]string `json:"custom_fields,omitzero"`
+	CustomFields      map[string]string                                    `json:"custom_fields,omitzero"`
+	PaymentGateConfig V2ContractEditParamsAddSubscriptionPaymentGateConfig `json:"payment_gate_config,omitzero"`
 	// Determines how the subscription's quantity is controlled. Defaults to
 	// QUANTITY_ONLY. **QUANTITY_ONLY**: The subscription quantity is specified
 	// directly on the subscription. `initial_quantity` must be provided with this
@@ -7989,6 +8131,39 @@ func (r *V2ContractEditParamsAddSubscriptionBillingCycleConfig) UnmarshalJSON(da
 func init() {
 	apijson.RegisterFieldValidator[V2ContractEditParamsAddSubscriptionBillingCycleConfig](
 		"invoice_placement", "ON_SCHEDULED_INVOICE", "ON_USAGE_INVOICE",
+	)
+}
+
+// The property PaymentGateType is required.
+type V2ContractEditParamsAddSubscriptionPaymentGateConfig struct {
+	// Gate access to the subscription based on successful collection of payment.
+	// Select STRIPE for Metronome to facilitate payment via Stripe.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type,omitzero" api:"required"`
+	// Stripe tax is only supported for Stripe payment gateway. Select NONE if you do
+	// not wish Metronome to calculate tax on your behalf. Leaving this field blank
+	// will default to NONE.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type,omitzero"`
+	paramObj
+}
+
+func (r V2ContractEditParamsAddSubscriptionPaymentGateConfig) MarshalJSON() (data []byte, err error) {
+	type shadow V2ContractEditParamsAddSubscriptionPaymentGateConfig
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *V2ContractEditParamsAddSubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[V2ContractEditParamsAddSubscriptionPaymentGateConfig](
+		"payment_gate_type", "STRIPE",
+	)
+	apijson.RegisterFieldValidator[V2ContractEditParamsAddSubscriptionPaymentGateConfig](
+		"tax_type", "NONE", "STRIPE",
 	)
 }
 
@@ -8179,9 +8354,14 @@ func (r *V2ContractEditParamsUpdateCommitAccessScheduleUpdateScheduleItem) Unmar
 }
 
 type V2ContractEditParamsUpdateCommitInvoiceSchedule struct {
-	AddScheduleItems    []V2ContractEditParamsUpdateCommitInvoiceScheduleAddScheduleItem    `json:"add_schedule_items,omitzero"`
-	RemoveScheduleItems []V2ContractEditParamsUpdateCommitInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items,omitzero"`
-	UpdateScheduleItems []V2ContractEditParamsUpdateCommitInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items,omitzero"`
+	// Updated fiat minor units (for example, USD cents) charged per unused native
+	// unit. Omit to retain the current rate when editing quantity or dates. Only
+	// supported for quantity postpaid commits; omit invoice item amounts, quantities,
+	// and unit prices.
+	QuantityToFiatConversionRate param.Opt[float64]                                                  `json:"quantity_to_fiat_conversion_rate,omitzero"`
+	AddScheduleItems             []V2ContractEditParamsUpdateCommitInvoiceScheduleAddScheduleItem    `json:"add_schedule_items,omitzero"`
+	RemoveScheduleItems          []V2ContractEditParamsUpdateCommitInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items,omitzero"`
+	UpdateScheduleItems          []V2ContractEditParamsUpdateCommitInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items,omitzero"`
 	paramObj
 }
 
@@ -8753,9 +8933,14 @@ func (r *V2ContractEditParamsUpdateScheduledCharge) UnmarshalJSON(data []byte) e
 }
 
 type V2ContractEditParamsUpdateScheduledChargeInvoiceSchedule struct {
-	AddScheduleItems    []V2ContractEditParamsUpdateScheduledChargeInvoiceScheduleAddScheduleItem    `json:"add_schedule_items,omitzero"`
-	RemoveScheduleItems []V2ContractEditParamsUpdateScheduledChargeInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items,omitzero"`
-	UpdateScheduleItems []V2ContractEditParamsUpdateScheduledChargeInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items,omitzero"`
+	// Updated fiat minor units (for example, USD cents) charged per unused native
+	// unit. Omit to retain the current rate when editing quantity or dates. Only
+	// supported for quantity postpaid commits; omit invoice item amounts, quantities,
+	// and unit prices.
+	QuantityToFiatConversionRate param.Opt[float64]                                                           `json:"quantity_to_fiat_conversion_rate,omitzero"`
+	AddScheduleItems             []V2ContractEditParamsUpdateScheduledChargeInvoiceScheduleAddScheduleItem    `json:"add_schedule_items,omitzero"`
+	RemoveScheduleItems          []V2ContractEditParamsUpdateScheduledChargeInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items,omitzero"`
+	UpdateScheduleItems          []V2ContractEditParamsUpdateScheduledChargeInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items,omitzero"`
 	paramObj
 }
 
@@ -9198,9 +9383,14 @@ func (r *V2ContractEditCommitParamsAccessScheduleUpdateScheduleItem) UnmarshalJS
 }
 
 type V2ContractEditCommitParamsInvoiceSchedule struct {
-	AddScheduleItems    []V2ContractEditCommitParamsInvoiceScheduleAddScheduleItem    `json:"add_schedule_items,omitzero"`
-	RemoveScheduleItems []V2ContractEditCommitParamsInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items,omitzero"`
-	UpdateScheduleItems []V2ContractEditCommitParamsInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items,omitzero"`
+	// Updated fiat minor units (for example, USD cents) charged per unused native
+	// unit. Omit to retain the current rate when editing quantity or dates. Only
+	// supported for quantity postpaid commits; omit invoice item amounts, quantities,
+	// and unit prices.
+	QuantityToFiatConversionRate param.Opt[float64]                                            `json:"quantity_to_fiat_conversion_rate,omitzero"`
+	AddScheduleItems             []V2ContractEditCommitParamsInvoiceScheduleAddScheduleItem    `json:"add_schedule_items,omitzero"`
+	RemoveScheduleItems          []V2ContractEditCommitParamsInvoiceScheduleRemoveScheduleItem `json:"remove_schedule_items,omitzero"`
+	UpdateScheduleItems          []V2ContractEditCommitParamsInvoiceScheduleUpdateScheduleItem `json:"update_schedule_items,omitzero"`
 	paramObj
 }
 

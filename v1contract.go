@@ -401,6 +401,14 @@ func (r *V1ContractService) GetSubscriptionSeatsHistory(ctx context.Context, bod
 	return res, err
 }
 
+// Get the current payment and invoice status for a payment-gated subscription.
+func (r *V1ContractService) GetSubscriptionStatus(ctx context.Context, body V1ContractGetSubscriptionStatusParams, opts ...option.RequestOption) (res *V1ContractGetSubscriptionStatusResponse, err error) {
+	opts = slices.Concat(r.Options, opts)
+	path := "v1/subscriptions/getStatus"
+	err = requestconfig.ExecuteNewRequest(ctx, http.MethodPost, path, body, &res, opts...)
+	return res, err
+}
+
 // Retrieve a comprehensive view of all available balances (commits and credits)
 // for a customer. This endpoint provides real-time visibility into prepaid funds,
 // postpaid commitments, promotional credits, and other balance types that can
@@ -819,8 +827,8 @@ type V1ContractNewResponseDataContractCustomerBillingProviderConfiguration struc
 	BillingProvider string `json:"billing_provider" api:"required"`
 	// Configuration for the billing provider. The structure of this object is specific
 	// to the billing provider.
-	Configuration V1ContractNewResponseDataContractCustomerBillingProviderConfigurationConfiguration `json:"configuration" api:"required"`
-	CustomerID    string                                                                             `json:"customer_id" api:"required" format:"uuid"`
+	Configuration map[string]any `json:"configuration" api:"required"`
+	CustomerID    string         `json:"customer_id" api:"required" format:"uuid"`
 	// The method to use for delivering invoices to this customer.
 	//
 	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
@@ -856,33 +864,6 @@ func (r V1ContractNewResponseDataContractCustomerBillingProviderConfiguration) R
 	return r.JSON.raw
 }
 func (r *V1ContractNewResponseDataContractCustomerBillingProviderConfiguration) UnmarshalJSON(data []byte) error {
-	return apijson.UnmarshalRoot(data, r)
-}
-
-// Configuration for the billing provider. The structure of this object is specific
-// to the billing provider.
-type V1ContractNewResponseDataContractCustomerBillingProviderConfigurationConfiguration struct {
-	// AWS Marketplace only. The buyer's 12 digit AWS account ID. Must be sent together
-	// with `aws_license_arn`.
-	AwsCustomerAccountID string `json:"aws_customer_account_id"`
-	// AWS Marketplace only. The ARN of the buyer's AWS License Manager license for
-	// this purchase. Must be sent together with `aws_customer_account_id`.
-	AwsLicenseArn string         `json:"aws_license_arn"`
-	ExtraFields   map[string]any `json:"" api:"extrafields"`
-	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
-	JSON struct {
-		AwsCustomerAccountID respjson.Field
-		AwsLicenseArn        respjson.Field
-		ExtraFields          map[string]respjson.Field
-		raw                  string
-	} `json:"-"`
-}
-
-// Returns the unmodified JSON received from the API
-func (r V1ContractNewResponseDataContractCustomerBillingProviderConfigurationConfiguration) RawJSON() string {
-	return r.JSON.raw
-}
-func (r *V1ContractNewResponseDataContractCustomerBillingProviderConfigurationConfiguration) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -1599,6 +1580,150 @@ func (r *V1ContractGetSubscriptionSeatsHistoryResponseData) UnmarshalJSON(data [
 	return apijson.UnmarshalRoot(data, r)
 }
 
+type V1ContractGetSubscriptionStatusResponse struct {
+	Data V1ContractGetSubscriptionStatusResponseData `json:"data" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		Data        respjson.Field
+		ExtraFields map[string]respjson.Field
+		raw         string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V1ContractGetSubscriptionStatusResponse) RawJSON() string { return r.JSON.raw }
+func (r *V1ContractGetSubscriptionStatusResponse) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V1ContractGetSubscriptionStatusResponseData struct {
+	ID                 string                                                        `json:"id" api:"required" format:"uuid"`
+	LatestCycleInvoice V1ContractGetSubscriptionStatusResponseDataLatestCycleInvoice `json:"latest_cycle_invoice" api:"required"`
+	OpenInvoices       []V1ContractGetSubscriptionStatusResponseDataOpenInvoice      `json:"open_invoices" api:"required"`
+	PaidQuantity       float64                                                       `json:"paid_quantity" api:"required"`
+	// Any of "NOT_STARTED", "INCOMPLETE", "ACTIVE", "UNPAID", "ENDED".
+	Status string `json:"status" api:"required"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID                 respjson.Field
+		LatestCycleInvoice respjson.Field
+		OpenInvoices       respjson.Field
+		PaidQuantity       respjson.Field
+		Status             respjson.Field
+		ExtraFields        map[string]respjson.Field
+		raw                string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V1ContractGetSubscriptionStatusResponseData) RawJSON() string { return r.JSON.raw }
+func (r *V1ContractGetSubscriptionStatusResponseData) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V1ContractGetSubscriptionStatusResponseDataLatestCycleInvoice struct {
+	ID              string                                                                       `json:"id" api:"required" format:"uuid"`
+	EndTimestamp    time.Time                                                                    `json:"end_timestamp" api:"required" format:"date-time"`
+	ExternalInvoice V1ContractGetSubscriptionStatusResponseDataLatestCycleInvoiceExternalInvoice `json:"external_invoice" api:"required"`
+	Quantity        float64                                                                      `json:"quantity" api:"required"`
+	StartTimestamp  time.Time                                                                    `json:"start_timestamp" api:"required" format:"date-time"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID              respjson.Field
+		EndTimestamp    respjson.Field
+		ExternalInvoice respjson.Field
+		Quantity        respjson.Field
+		StartTimestamp  respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V1ContractGetSubscriptionStatusResponseDataLatestCycleInvoice) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *V1ContractGetSubscriptionStatusResponseDataLatestCycleInvoice) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V1ContractGetSubscriptionStatusResponseDataLatestCycleInvoiceExternalInvoice struct {
+	// Any of "DRAFT", "FINALIZED", "PAID", "PARTIALLY_PAID", "UNCOLLECTIBLE", "VOID",
+	// "DELETED", "PAYMENT_FAILED", "INVALID_REQUEST_ERROR", "SKIPPED", "SENT",
+	// "QUEUED".
+	ExternalStatus       string `json:"external_status" api:"required"`
+	BillingProviderError string `json:"billing_provider_error"`
+	InvoiceID            string `json:"invoice_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ExternalStatus       respjson.Field
+		BillingProviderError respjson.Field
+		InvoiceID            respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V1ContractGetSubscriptionStatusResponseDataLatestCycleInvoiceExternalInvoice) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *V1ContractGetSubscriptionStatusResponseDataLatestCycleInvoiceExternalInvoice) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V1ContractGetSubscriptionStatusResponseDataOpenInvoice struct {
+	ID              string                                                                `json:"id" api:"required" format:"uuid"`
+	EndTimestamp    time.Time                                                             `json:"end_timestamp" api:"required" format:"date-time"`
+	ExternalInvoice V1ContractGetSubscriptionStatusResponseDataOpenInvoiceExternalInvoice `json:"external_invoice" api:"required"`
+	Quantity        float64                                                               `json:"quantity" api:"required"`
+	// Any of "subscription_cycle", "subscription_quantity_update".
+	Reason         string    `json:"reason" api:"required"`
+	StartTimestamp time.Time `json:"start_timestamp" api:"required" format:"date-time"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ID              respjson.Field
+		EndTimestamp    respjson.Field
+		ExternalInvoice respjson.Field
+		Quantity        respjson.Field
+		Reason          respjson.Field
+		StartTimestamp  respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V1ContractGetSubscriptionStatusResponseDataOpenInvoice) RawJSON() string { return r.JSON.raw }
+func (r *V1ContractGetSubscriptionStatusResponseDataOpenInvoice) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V1ContractGetSubscriptionStatusResponseDataOpenInvoiceExternalInvoice struct {
+	// Any of "DRAFT", "FINALIZED", "PAID", "PARTIALLY_PAID", "UNCOLLECTIBLE", "VOID",
+	// "DELETED", "PAYMENT_FAILED", "INVALID_REQUEST_ERROR", "SKIPPED", "SENT",
+	// "QUEUED".
+	ExternalStatus       string `json:"external_status" api:"required"`
+	BillingProviderError string `json:"billing_provider_error"`
+	InvoiceID            string `json:"invoice_id"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		ExternalStatus       respjson.Field
+		BillingProviderError respjson.Field
+		InvoiceID            respjson.Field
+		ExtraFields          map[string]respjson.Field
+		raw                  string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V1ContractGetSubscriptionStatusResponseDataOpenInvoiceExternalInvoice) RawJSON() string {
+	return r.JSON.raw
+}
+func (r *V1ContractGetSubscriptionStatusResponseDataOpenInvoiceExternalInvoice) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
 // V1ContractListBalancesResponseUnion contains all possible properties and values
 // from [shared.Commit], [shared.Credit].
 //
@@ -1811,13 +1936,15 @@ func (r *V1ContractListBalancesResponseUnionRolledOverFrom) UnmarshalJSON(data [
 // For type safety it is recommended to directly use a variant of the
 // [V1ContractListBalancesResponseUnion].
 type V1ContractListBalancesResponseUnionSubscriptionConfig struct {
-	Allocation string `json:"allocation"`
+	AccessPolicy string `json:"access_policy"`
+	Allocation   string `json:"allocation"`
 	// This field is a union of
 	// [shared.CommitSubscriptionConfigApplySeatIncreaseConfig],
 	// [shared.CreditSubscriptionConfigApplySeatIncreaseConfig]
 	ApplySeatIncreaseConfig V1ContractListBalancesResponseUnionSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config"`
 	SubscriptionID          string                                                                       `json:"subscription_id"`
 	JSON                    struct {
+		AccessPolicy            respjson.Field
 		Allocation              respjson.Field
 		ApplySeatIncreaseConfig respjson.Field
 		SubscriptionID          respjson.Field
@@ -2412,13 +2539,15 @@ type V1ContractNewParamsCommit struct {
 	// first.
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
+	// Quantity postpaid commits do not support rollover; omit this field or set it
+	// to 0.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
 	// A temporary ID for the commit that can be used to reference the commit for
 	// commit specific overrides.
 	TemporaryID param.Opt[string] `json:"temporary_id,omitzero"`
 	// Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-	// commits only one schedule item is allowed and amount must match invoice_schedule
-	// total.
+	// commits only one schedule item is allowed. Spend access must match the invoice
+	// total; quantity access specifies the committed quantity units.
 	AccessSchedule V1ContractNewParamsCommitAccessSchedule `json:"access_schedule,omitzero"`
 	// Which products the commit applies to. If applicable_product_ids,
 	// applicable_product_tags or specifiers are not provided, the commit applies to
@@ -2432,10 +2561,11 @@ type V1ContractNewParamsCommit struct {
 	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for commit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
-	// Required for "POSTPAID" commits: the true up invoice will be generated at this
-	// time and only one schedule item is allowed; the total must match access_schedule
-	// amount. Optional for "PREPAID" commits: if not provided, this will be a
-	// "complimentary" commit with no invoice.
+	// Required for "POSTPAID" commits: one true-up invoice date at or after access
+	// ends. Spend totals must match access; quantity commits require
+	// quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+	// access quantity times the conversion rate. Optional for "PREPAID" commits: if
+	// not provided, this will be a "complimentary" commit with no invoice.
 	InvoiceSchedule V1ContractNewParamsCommitInvoiceSchedule `json:"invoice_schedule,omitzero"`
 	// Any of "COMMIT_RATE", "LIST_RATE".
 	RateType string `json:"rate_type,omitzero"`
@@ -2467,8 +2597,8 @@ func init() {
 }
 
 // Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-// commits only one schedule item is allowed and amount must match invoice_schedule
-// total.
+// commits only one schedule item is allowed. Spend access must match the invoice
+// total; quantity access specifies the committed quantity units.
 //
 // The property ScheduleItems is required.
 type V1ContractNewParamsCommitAccessSchedule struct {
@@ -2516,16 +2646,23 @@ func (r *V1ContractNewParamsCommitAccessScheduleScheduleItem) UnmarshalJSON(data
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Required for "POSTPAID" commits: the true up invoice will be generated at this
-// time and only one schedule item is allowed; the total must match access_schedule
-// amount. Optional for "PREPAID" commits: if not provided, this will be a
-// "complimentary" commit with no invoice.
+// Required for "POSTPAID" commits: one true-up invoice date at or after access
+// ends. Spend totals must match access; quantity commits require
+// quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+// access quantity times the conversion rate. Optional for "PREPAID" commits: if
+// not provided, this will be a "complimentary" commit with no invoice.
 type V1ContractNewParamsCommitInvoiceSchedule struct {
 	// Defaults to USD (cents) if not passed.
 	CreditTypeID param.Opt[string] `json:"credit_type_id,omitzero" format:"uuid"`
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Must be greater than zero; zero-rate postpaid settlement is not supported.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -2762,6 +2899,12 @@ type V1ContractNewParamsDiscountSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Must be greater than zero; zero-rate postpaid settlement is not supported.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -3158,6 +3301,12 @@ type V1ContractNewParamsPackageCustomizations struct {
 	ModifySubscriptions []V1ContractNewParamsPackageCustomizationsModifySubscription `json:"modify_subscriptions,omitzero"`
 	// Per-contract adjustments to the usage statement schedule defined on the package.
 	ModifyUsageStatementSchedule V1ContractNewParamsPackageCustomizationsModifyUsageStatementSchedule `json:"modify_usage_statement_schedule,omitzero"`
+	// Billing provider configuration for the contract, replacing the package's billing
+	// provider. Provide either an ID or the provider and delivery method, as for
+	// create_contract's billing_provider_configuration. Set
+	// billing_provider_configuration_id to null to create the contract with no billing
+	// provider.
+	SetBillingProviderConfiguration V1ContractNewParamsPackageCustomizationsSetBillingProviderConfiguration `json:"set_billing_provider_configuration,omitzero"`
 	// Prepaid balance (credit balance recharge) threshold configuration for the
 	// contract, using set (create-or-replace) semantics: supply the complete
 	// configuration and it replaces the package's baseline in full. Same shape as
@@ -3195,13 +3344,15 @@ type V1ContractNewParamsPackageCustomizationsAddCommit struct {
 	// first.
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
+	// Quantity postpaid commits do not support rollover; omit this field or set it
+	// to 0.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
 	// A temporary ID for the commit that can be used to reference the commit for
 	// commit specific overrides.
 	TemporaryID param.Opt[string] `json:"temporary_id,omitzero"`
 	// Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-	// commits only one schedule item is allowed and amount must match invoice_schedule
-	// total.
+	// commits only one schedule item is allowed. Spend access must match the invoice
+	// total; quantity access specifies the committed quantity units.
 	AccessSchedule V1ContractNewParamsPackageCustomizationsAddCommitAccessSchedule `json:"access_schedule,omitzero"`
 	// Which products the commit applies to. If applicable_product_ids,
 	// applicable_product_tags or specifiers are not provided, the commit applies to
@@ -3215,10 +3366,11 @@ type V1ContractNewParamsPackageCustomizationsAddCommit struct {
 	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for commit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
-	// Required for "POSTPAID" commits: the true up invoice will be generated at this
-	// time and only one schedule item is allowed; the total must match access_schedule
-	// amount. Optional for "PREPAID" commits: if not provided, this will be a
-	// "complimentary" commit with no invoice.
+	// Required for "POSTPAID" commits: one true-up invoice date at or after access
+	// ends. Spend totals must match access; quantity commits require
+	// quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+	// access quantity times the conversion rate. Optional for "PREPAID" commits: if
+	// not provided, this will be a "complimentary" commit with no invoice.
 	InvoiceSchedule V1ContractNewParamsPackageCustomizationsAddCommitInvoiceSchedule `json:"invoice_schedule,omitzero"`
 	// Any of "COMMIT_RATE", "LIST_RATE".
 	RateType string `json:"rate_type,omitzero"`
@@ -3250,8 +3402,8 @@ func init() {
 }
 
 // Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-// commits only one schedule item is allowed and amount must match invoice_schedule
-// total.
+// commits only one schedule item is allowed. Spend access must match the invoice
+// total; quantity access specifies the committed quantity units.
 //
 // The property ScheduleItems is required.
 type V1ContractNewParamsPackageCustomizationsAddCommitAccessSchedule struct {
@@ -3299,16 +3451,23 @@ func (r *V1ContractNewParamsPackageCustomizationsAddCommitAccessScheduleSchedule
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Required for "POSTPAID" commits: the true up invoice will be generated at this
-// time and only one schedule item is allowed; the total must match access_schedule
-// amount. Optional for "PREPAID" commits: if not provided, this will be a
-// "complimentary" commit with no invoice.
+// Required for "POSTPAID" commits: one true-up invoice date at or after access
+// ends. Spend totals must match access; quantity commits require
+// quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+// access quantity times the conversion rate. Optional for "PREPAID" commits: if
+// not provided, this will be a "complimentary" commit with no invoice.
 type V1ContractNewParamsPackageCustomizationsAddCommitInvoiceSchedule struct {
 	// Defaults to USD (cents) if not passed.
 	CreditTypeID param.Opt[string] `json:"credit_type_id,omitzero" format:"uuid"`
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Must be greater than zero; zero-rate postpaid settlement is not supported.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -3950,6 +4109,14 @@ type V1ContractNewParamsPackageCustomizationsAddRecurringCommitSubscriptionConfi
 	// ID of a subscription template on the package. The recurring commit/credit is
 	// attached to the subscription the contract creates from it.
 	TemplateSubscriptionID param.Opt[string] `json:"template_subscription_id,omitzero" format:"uuid"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+	// each balance after payment for its billing period.
+	// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+	// payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy,omitzero"`
 	// If set to POOLED, allocation added per seat is pooled across the account. If set
 	// to INDIVIDUAL, each seat in the subscription will have its own allocation.
 	//
@@ -3967,6 +4134,9 @@ func (r *V1ContractNewParamsPackageCustomizationsAddRecurringCommitSubscriptionC
 }
 
 func init() {
+	apijson.RegisterFieldValidator[V1ContractNewParamsPackageCustomizationsAddRecurringCommitSubscriptionConfig](
+		"access_policy", "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY",
+	)
 	apijson.RegisterFieldValidator[V1ContractNewParamsPackageCustomizationsAddRecurringCommitSubscriptionConfig](
 		"allocation", "INDIVIDUAL", "POOLED",
 	)
@@ -4193,6 +4363,14 @@ type V1ContractNewParamsPackageCustomizationsAddRecurringCreditSubscriptionConfi
 	// ID of a subscription template on the package. The recurring commit/credit is
 	// attached to the subscription the contract creates from it.
 	TemplateSubscriptionID param.Opt[string] `json:"template_subscription_id,omitzero" format:"uuid"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+	// each balance after payment for its billing period.
+	// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+	// payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy,omitzero"`
 	// If set to POOLED, allocation added per seat is pooled across the account. If set
 	// to INDIVIDUAL, each seat in the subscription will have its own allocation.
 	//
@@ -4210,6 +4388,9 @@ func (r *V1ContractNewParamsPackageCustomizationsAddRecurringCreditSubscriptionC
 }
 
 func init() {
+	apijson.RegisterFieldValidator[V1ContractNewParamsPackageCustomizationsAddRecurringCreditSubscriptionConfig](
+		"access_policy", "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY",
+	)
 	apijson.RegisterFieldValidator[V1ContractNewParamsPackageCustomizationsAddRecurringCreditSubscriptionConfig](
 		"allocation", "INDIVIDUAL", "POOLED",
 	)
@@ -4259,6 +4440,12 @@ type V1ContractNewParamsPackageCustomizationsAddScheduledChargeSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Must be greater than zero; zero-rate postpaid settlement is not supported.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -4428,7 +4615,8 @@ type V1ContractNewParamsPackageCustomizationsAddSubscription struct {
 	TemporaryID        param.Opt[string]                                                         `json:"temporary_id,omitzero"`
 	BillingCycleConfig V1ContractNewParamsPackageCustomizationsAddSubscriptionBillingCycleConfig `json:"billing_cycle_config,omitzero"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields map[string]string `json:"custom_fields,omitzero"`
+	CustomFields      map[string]string                                                        `json:"custom_fields,omitzero"`
+	PaymentGateConfig V1ContractNewParamsPackageCustomizationsAddSubscriptionPaymentGateConfig `json:"payment_gate_config,omitzero"`
 	// Determines how the subscription's quantity is controlled. Defaults to
 	// QUANTITY_ONLY. **QUANTITY_ONLY**: The subscription quantity is specified
 	// directly on the subscription. `initial_quantity` must be provided with this
@@ -4569,6 +4757,39 @@ func init() {
 	)
 }
 
+// The property PaymentGateType is required.
+type V1ContractNewParamsPackageCustomizationsAddSubscriptionPaymentGateConfig struct {
+	// Gate access to the subscription based on successful collection of payment.
+	// Select STRIPE for Metronome to facilitate payment via Stripe.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type,omitzero" api:"required"`
+	// Stripe tax is only supported for Stripe payment gateway. Select NONE if you do
+	// not wish Metronome to calculate tax on your behalf. Leaving this field blank
+	// will default to NONE.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type,omitzero"`
+	paramObj
+}
+
+func (r V1ContractNewParamsPackageCustomizationsAddSubscriptionPaymentGateConfig) MarshalJSON() (data []byte, err error) {
+	type shadow V1ContractNewParamsPackageCustomizationsAddSubscriptionPaymentGateConfig
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *V1ContractNewParamsPackageCustomizationsAddSubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[V1ContractNewParamsPackageCustomizationsAddSubscriptionPaymentGateConfig](
+		"payment_gate_type", "STRIPE",
+	)
+	apijson.RegisterFieldValidator[V1ContractNewParamsPackageCustomizationsAddSubscriptionPaymentGateConfig](
+		"tax_type", "NONE", "STRIPE",
+	)
+}
+
 // The properties InitialSeatIDs, SeatGroupKey are required.
 type V1ContractNewParamsPackageCustomizationsAddSubscriptionSeatConfig struct {
 	// The initial assigned seats on this subscription.
@@ -4676,6 +4897,46 @@ func (r V1ContractNewParamsPackageCustomizationsModifyUsageStatementSchedule) Ma
 }
 func (r *V1ContractNewParamsPackageCustomizationsModifyUsageStatementSchedule) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
+}
+
+// Billing provider configuration for the contract, replacing the package's billing
+// provider. Provide either an ID or the provider and delivery method, as for
+// create_contract's billing_provider_configuration. Set
+// billing_provider_configuration_id to null to create the contract with no billing
+// provider.
+type V1ContractNewParamsPackageCustomizationsSetBillingProviderConfiguration struct {
+	// The Metronome ID of the billing provider configuration. Use when a customer has
+	// multiple configurations with the same billing provider and delivery method.
+	// Otherwise, specify the billing_provider and delivery_method. Null creates the
+	// contract with no billing provider.
+	BillingProviderConfigurationID param.Opt[string] `json:"billing_provider_configuration_id,omitzero" format:"uuid"`
+	// Do not specify if using billing_provider_configuration_id.
+	//
+	// Any of "aws_marketplace", "azure_marketplace", "gcp_marketplace", "stripe",
+	// "netsuite".
+	BillingProvider string `json:"billing_provider,omitzero"`
+	// Do not specify if using billing_provider_configuration_id.
+	//
+	// Any of "direct_to_billing_provider", "aws_sqs", "aws_sns".
+	DeliveryMethod string `json:"delivery_method,omitzero"`
+	paramObj
+}
+
+func (r V1ContractNewParamsPackageCustomizationsSetBillingProviderConfiguration) MarshalJSON() (data []byte, err error) {
+	type shadow V1ContractNewParamsPackageCustomizationsSetBillingProviderConfiguration
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *V1ContractNewParamsPackageCustomizationsSetBillingProviderConfiguration) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[V1ContractNewParamsPackageCustomizationsSetBillingProviderConfiguration](
+		"billing_provider", "aws_marketplace", "azure_marketplace", "gcp_marketplace", "stripe", "netsuite",
+	)
+	apijson.RegisterFieldValidator[V1ContractNewParamsPackageCustomizationsSetBillingProviderConfiguration](
+		"delivery_method", "direct_to_billing_provider", "aws_sqs", "aws_sns",
+	)
 }
 
 // The properties MaxAmount, ProductID, Quantity, UnitPrice are required.
@@ -4947,6 +5208,14 @@ type V1ContractNewParamsRecurringCommitSubscriptionConfig struct {
 	ApplySeatIncreaseConfig V1ContractNewParamsRecurringCommitSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config,omitzero" api:"required"`
 	// ID of the subscription to configure on the recurring commit/credit.
 	SubscriptionID string `json:"subscription_id" api:"required"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+	// each balance after payment for its billing period.
+	// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+	// payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy,omitzero"`
 	// If set to POOLED, allocation added per seat is pooled across the account. If set
 	// to INDIVIDUAL, each seat in the subscription will have its own allocation.
 	//
@@ -4964,6 +5233,9 @@ func (r *V1ContractNewParamsRecurringCommitSubscriptionConfig) UnmarshalJSON(dat
 }
 
 func init() {
+	apijson.RegisterFieldValidator[V1ContractNewParamsRecurringCommitSubscriptionConfig](
+		"access_policy", "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY",
+	)
 	apijson.RegisterFieldValidator[V1ContractNewParamsRecurringCommitSubscriptionConfig](
 		"allocation", "INDIVIDUAL", "POOLED",
 	)
@@ -5179,6 +5451,14 @@ type V1ContractNewParamsRecurringCreditSubscriptionConfig struct {
 	ApplySeatIncreaseConfig V1ContractNewParamsRecurringCreditSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config,omitzero" api:"required"`
 	// ID of the subscription to configure on the recurring commit/credit.
 	SubscriptionID string `json:"subscription_id" api:"required"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+	// each balance after payment for its billing period.
+	// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+	// payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy,omitzero"`
 	// If set to POOLED, allocation added per seat is pooled across the account. If set
 	// to INDIVIDUAL, each seat in the subscription will have its own allocation.
 	//
@@ -5196,6 +5476,9 @@ func (r *V1ContractNewParamsRecurringCreditSubscriptionConfig) UnmarshalJSON(dat
 }
 
 func init() {
+	apijson.RegisterFieldValidator[V1ContractNewParamsRecurringCreditSubscriptionConfig](
+		"access_policy", "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY",
+	)
 	apijson.RegisterFieldValidator[V1ContractNewParamsRecurringCreditSubscriptionConfig](
 		"allocation", "INDIVIDUAL", "POOLED",
 	)
@@ -5344,6 +5627,12 @@ type V1ContractNewParamsScheduledChargeSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Must be greater than zero; zero-rate postpaid settlement is not supported.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -5534,7 +5823,8 @@ type V1ContractNewParamsSubscription struct {
 	TemporaryID        param.Opt[string]                                 `json:"temporary_id,omitzero"`
 	BillingCycleConfig V1ContractNewParamsSubscriptionBillingCycleConfig `json:"billing_cycle_config,omitzero"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields map[string]string `json:"custom_fields,omitzero"`
+	CustomFields      map[string]string                                `json:"custom_fields,omitzero"`
+	PaymentGateConfig V1ContractNewParamsSubscriptionPaymentGateConfig `json:"payment_gate_config,omitzero"`
 	// Determines how the subscription's quantity is controlled. Defaults to
 	// QUANTITY_ONLY. **QUANTITY_ONLY**: The subscription quantity is specified
 	// directly on the subscription. `initial_quantity` must be provided with this
@@ -5672,6 +5962,39 @@ func (r *V1ContractNewParamsSubscriptionBillingCycleConfig) UnmarshalJSON(data [
 func init() {
 	apijson.RegisterFieldValidator[V1ContractNewParamsSubscriptionBillingCycleConfig](
 		"invoice_placement", "ON_SCHEDULED_INVOICE", "ON_USAGE_INVOICE",
+	)
+}
+
+// The property PaymentGateType is required.
+type V1ContractNewParamsSubscriptionPaymentGateConfig struct {
+	// Gate access to the subscription based on successful collection of payment.
+	// Select STRIPE for Metronome to facilitate payment via Stripe.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type,omitzero" api:"required"`
+	// Stripe tax is only supported for Stripe payment gateway. Select NONE if you do
+	// not wish Metronome to calculate tax on your behalf. Leaving this field blank
+	// will default to NONE.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type,omitzero"`
+	paramObj
+}
+
+func (r V1ContractNewParamsSubscriptionPaymentGateConfig) MarshalJSON() (data []byte, err error) {
+	type shadow V1ContractNewParamsSubscriptionPaymentGateConfig
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *V1ContractNewParamsSubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[V1ContractNewParamsSubscriptionPaymentGateConfig](
+		"payment_gate_type", "STRIPE",
+	)
+	apijson.RegisterFieldValidator[V1ContractNewParamsSubscriptionPaymentGateConfig](
+		"tax_type", "NONE", "STRIPE",
 	)
 }
 
@@ -5926,13 +6249,15 @@ type V1ContractAmendParamsCommit struct {
 	// first.
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
+	// Quantity postpaid commits do not support rollover; omit this field or set it
+	// to 0.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
 	// A temporary ID for the commit that can be used to reference the commit for
 	// commit specific overrides.
 	TemporaryID param.Opt[string] `json:"temporary_id,omitzero"`
 	// Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-	// commits only one schedule item is allowed and amount must match invoice_schedule
-	// total.
+	// commits only one schedule item is allowed. Spend access must match the invoice
+	// total; quantity access specifies the committed quantity units.
 	AccessSchedule V1ContractAmendParamsCommitAccessSchedule `json:"access_schedule,omitzero"`
 	// Which products the commit applies to. If applicable_product_ids,
 	// applicable_product_tags or specifiers are not provided, the commit applies to
@@ -5946,10 +6271,11 @@ type V1ContractAmendParamsCommit struct {
 	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for commit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
-	// Required for "POSTPAID" commits: the true up invoice will be generated at this
-	// time and only one schedule item is allowed; the total must match access_schedule
-	// amount. Optional for "PREPAID" commits: if not provided, this will be a
-	// "complimentary" commit with no invoice.
+	// Required for "POSTPAID" commits: one true-up invoice date at or after access
+	// ends. Spend totals must match access; quantity commits require
+	// quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+	// access quantity times the conversion rate. Optional for "PREPAID" commits: if
+	// not provided, this will be a "complimentary" commit with no invoice.
 	InvoiceSchedule V1ContractAmendParamsCommitInvoiceSchedule `json:"invoice_schedule,omitzero"`
 	// Any of "COMMIT_RATE", "LIST_RATE".
 	RateType string `json:"rate_type,omitzero"`
@@ -5981,8 +6307,8 @@ func init() {
 }
 
 // Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-// commits only one schedule item is allowed and amount must match invoice_schedule
-// total.
+// commits only one schedule item is allowed. Spend access must match the invoice
+// total; quantity access specifies the committed quantity units.
 //
 // The property ScheduleItems is required.
 type V1ContractAmendParamsCommitAccessSchedule struct {
@@ -6030,16 +6356,23 @@ func (r *V1ContractAmendParamsCommitAccessScheduleScheduleItem) UnmarshalJSON(da
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// Required for "POSTPAID" commits: the true up invoice will be generated at this
-// time and only one schedule item is allowed; the total must match access_schedule
-// amount. Optional for "PREPAID" commits: if not provided, this will be a
-// "complimentary" commit with no invoice.
+// Required for "POSTPAID" commits: one true-up invoice date at or after access
+// ends. Spend totals must match access; quantity commits require
+// quantity_to_fiat_conversion_rate and an explicit fiat invoice total equal to
+// access quantity times the conversion rate. Optional for "PREPAID" commits: if
+// not provided, this will be a "complimentary" commit with no invoice.
 type V1ContractAmendParamsCommitInvoiceSchedule struct {
 	// Defaults to USD (cents) if not passed.
 	CreditTypeID param.Opt[string] `json:"credit_type_id,omitzero" format:"uuid"`
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Must be greater than zero; zero-rate postpaid settlement is not supported.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -6276,6 +6609,12 @@ type V1ContractAmendParamsDiscountSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Must be greater than zero; zero-rate postpaid settlement is not supported.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -6648,6 +6987,12 @@ type V1ContractAmendParamsScheduledChargeSchedule struct {
 	// This field is only applicable to commit invoice schedules. If true, this
 	// schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Positive conversion rate from unused quantity units to the invoice currency.
+	// Must be greater than zero; zero-rate postpaid settlement is not supported.
+	// Required when adding quantity postpaid commits. Specify invoice amount or both
+	// unit_price and quantity; the invoice total must equal access quantity times this
+	// rate.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	// Enter the unit price and quantity for the charge or instead only send the
 	// amount. If amount is sent, the unit price is assumed to be the amount and
 	// quantity is inferred to be 1.
@@ -6925,6 +7270,21 @@ func (r V1ContractGetSubscriptionSeatsHistoryParams) MarshalJSON() (data []byte,
 	return param.MarshalObject(r, (*shadow)(&r))
 }
 func (r *V1ContractGetSubscriptionSeatsHistoryParams) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V1ContractGetSubscriptionStatusParams struct {
+	ContractID     string `json:"contract_id" api:"required" format:"uuid"`
+	CustomerID     string `json:"customer_id" api:"required" format:"uuid"`
+	SubscriptionID string `json:"subscription_id" api:"required" format:"uuid"`
+	paramObj
+}
+
+func (r V1ContractGetSubscriptionStatusParams) MarshalJSON() (data []byte, err error) {
+	type shadow V1ContractGetSubscriptionStatusParams
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *V1ContractGetSubscriptionStatusParams) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 

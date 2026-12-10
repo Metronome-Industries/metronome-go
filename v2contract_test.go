@@ -126,8 +126,9 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 				},
 			},
 			InvoiceSchedule: metronome.V2ContractEditParamsAddCommitInvoiceSchedule{
-				CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-				DoNotInvoice: metronome.Bool(true),
+				CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DoNotInvoice:                 metronome.Bool(true),
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RecurringSchedule: metronome.V2ContractEditParamsAddCommitInvoiceScheduleRecurringSchedule{
 					AmountDistribution: "DIVIDED",
 					EndingBefore:       time.Now(),
@@ -222,8 +223,9 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 		AddDiscounts: []metronome.V2ContractEditParamsAddDiscount{{
 			ProductID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 			Schedule: metronome.V2ContractEditParamsAddDiscountSchedule{
-				CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-				DoNotInvoice: metronome.Bool(true),
+				CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DoNotInvoice:                 metronome.Bool(true),
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RecurringSchedule: metronome.V2ContractEditParamsAddDiscountScheduleRecurringSchedule{
 					AmountDistribution: "DIVIDED",
 					EndingBefore:       time.Now(),
@@ -425,6 +427,7 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 					IsProrated: true,
 				},
 				SubscriptionID: "subscription_id",
+				AccessPolicy:   "BILLING_PERIOD_PAID",
 				Allocation:     "POOLED",
 			},
 			TemporaryID: metronome.String("temporary_id"),
@@ -482,6 +485,7 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 					IsProrated: true,
 				},
 				SubscriptionID: "subscription_id",
+				AccessPolicy:   "BILLING_PERIOD_PAID",
 				Allocation:     "POOLED",
 			},
 			TemporaryID: metronome.String("temporary_id"),
@@ -518,8 +522,9 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 		AddScheduledCharges: []metronome.V2ContractEditParamsAddScheduledCharge{{
 			ProductID: "2e30f074-d04c-412e-a134-851ebfa5ceb2",
 			Schedule: metronome.V2ContractEditParamsAddScheduledChargeSchedule{
-				CreditTypeID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
-				DoNotInvoice: metronome.Bool(true),
+				CreditTypeID:                 metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
+				DoNotInvoice:                 metronome.Bool(true),
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RecurringSchedule: metronome.V2ContractEditParamsAddScheduledChargeScheduleRecurringSchedule{
 					AmountDistribution: "DIVIDED",
 					EndingBefore:       time.Now(),
@@ -604,10 +609,14 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 			CustomFields: map[string]string{
 				"foo": "string",
 			},
-			Description:            metronome.String("description"),
-			EndingBefore:           metronome.Time(time.Now()),
-			InitialQuantity:        metronome.Float(0),
-			Name:                   metronome.String("name"),
+			Description:     metronome.String("description"),
+			EndingBefore:    metronome.Time(time.Now()),
+			InitialQuantity: metronome.Float(0),
+			Name:            metronome.String("name"),
+			PaymentGateConfig: metronome.V2ContractEditParamsAddSubscriptionPaymentGateConfig{
+				PaymentGateType: "STRIPE",
+				TaxType:         "NONE",
+			},
 			QuantityManagementMode: "SEAT_BASED",
 			SeatConfig: metronome.V2ContractEditParamsAddSubscriptionSeatConfig{
 				InitialSeatIDs:         []string{"string"},
@@ -667,6 +676,7 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 					Quantity:  metronome.Float(0),
 					UnitPrice: metronome.Float(0),
 				}},
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RemoveScheduleItems: []metronome.V2ContractEditParamsUpdateCommitInvoiceScheduleRemoveScheduleItem{{
 					ID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 				}},
@@ -832,6 +842,7 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 					Quantity:  metronome.Float(0),
 					UnitPrice: metronome.Float(0),
 				}},
+				QuantityToFiatConversionRate: metronome.Float(0),
 				RemoveScheduleItems: []metronome.V2ContractEditParamsUpdateScheduledChargeInvoiceScheduleRemoveScheduleItem{{
 					ID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 				}},
@@ -974,6 +985,7 @@ func TestV2ContractEditCommitWithOptionalParams(t *testing.T) {
 				Quantity:  metronome.Float(0),
 				UnitPrice: metronome.Float(0),
 			}},
+			QuantityToFiatConversionRate: metronome.Float(0),
 			RemoveScheduleItems: []metronome.V2ContractEditCommitParamsInvoiceScheduleRemoveScheduleItem{{
 				ID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 			}},
