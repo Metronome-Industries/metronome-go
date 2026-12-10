@@ -489,13 +489,17 @@ type V1PackageGetResponseDataCommitInvoiceSchedule struct {
 	// If true, this schedule will not generate an invoice.
 	DoNotInvoice  bool                                                        `json:"do_not_invoice" api:"required"`
 	ScheduleItems []V1PackageGetResponseDataCommitInvoiceScheduleScheduleItem `json:"schedule_items" api:"required"`
+	// Fiat minor units (for example, USD cents) charged per unused native unit of a
+	// quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64 `json:"quantity_to_fiat_conversion_rate"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreditType    respjson.Field
-		DoNotInvoice  respjson.Field
-		ScheduleItems respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		CreditType                   respjson.Field
+		DoNotInvoice                 respjson.Field
+		ScheduleItems                respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -729,12 +733,16 @@ func (r *V1PackageGetResponseDataScheduledChargeProduct) UnmarshalJSON(data []by
 type V1PackageGetResponseDataScheduledChargeSchedule struct {
 	CreditType    shared.CreditTypeData                                         `json:"credit_type" api:"required"`
 	ScheduleItems []V1PackageGetResponseDataScheduledChargeScheduleScheduleItem `json:"schedule_items" api:"required"`
+	// Fiat minor units (for example, USD cents) charged per unused native unit of a
+	// quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64 `json:"quantity_to_fiat_conversion_rate"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreditType    respjson.Field
-		ScheduleItems respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		CreditType                   respjson.Field
+		ScheduleItems                respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -1291,11 +1299,19 @@ type V1PackageGetResponseDataRecurringCommitSubscriptionConfig struct {
 	Allocation              string                                                                           `json:"allocation" api:"required"`
 	ApplySeatIncreaseConfig V1PackageGetResponseDataRecurringCommitSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config" api:"required"`
 	SubscriptionTemplateID  string                                                                           `json:"subscription_template_id" api:"required" format:"uuid"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the subscription is payment-gated. `BILLING_PERIOD_PAID` releases each
+	// balance after payment for its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY`
+	// releases all balances after the first payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Allocation              respjson.Field
 		ApplySeatIncreaseConfig respjson.Field
 		SubscriptionTemplateID  respjson.Field
+		AccessPolicy            respjson.Field
 		ExtraFields             map[string]respjson.Field
 		raw                     string
 	} `json:"-"`
@@ -1573,11 +1589,19 @@ type V1PackageGetResponseDataRecurringCreditSubscriptionConfig struct {
 	Allocation              string                                                                           `json:"allocation" api:"required"`
 	ApplySeatIncreaseConfig V1PackageGetResponseDataRecurringCreditSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config" api:"required"`
 	SubscriptionTemplateID  string                                                                           `json:"subscription_template_id" api:"required" format:"uuid"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the subscription is payment-gated. `BILLING_PERIOD_PAID` releases each
+	// balance after payment for its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY`
+	// releases all balances after the first payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Allocation              respjson.Field
 		ApplySeatIncreaseConfig respjson.Field
 		SubscriptionTemplateID  respjson.Field
+		AccessPolicy            respjson.Field
 		ExtraFields             map[string]respjson.Field
 		raw                     string
 	} `json:"-"`
@@ -1670,12 +1694,13 @@ type V1PackageGetResponseDataSubscription struct {
 	// unit instead of the fiat currency.
 	CustomCreditTypeID string `json:"custom_credit_type_id" format:"uuid"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields     map[string]string                            `json:"custom_fields"`
-	Description      string                                       `json:"description"`
-	Duration         V1PackageGetResponseDataSubscriptionDuration `json:"duration"`
-	FiatCreditTypeID string                                       `json:"fiat_credit_type_id" format:"uuid"`
-	InitialQuantity  float64                                      `json:"initial_quantity"`
-	Name             string                                       `json:"name"`
+	CustomFields      map[string]string                                     `json:"custom_fields"`
+	Description       string                                                `json:"description"`
+	Duration          V1PackageGetResponseDataSubscriptionDuration          `json:"duration"`
+	FiatCreditTypeID  string                                                `json:"fiat_credit_type_id" format:"uuid"`
+	InitialQuantity   float64                                               `json:"initial_quantity"`
+	Name              string                                                `json:"name"`
+	PaymentGateConfig V1PackageGetResponseDataSubscriptionPaymentGateConfig `json:"payment_gate_config"`
 	// Determines how the subscription's quantity is controlled. Defaults to
 	// QUANTITY_ONLY. **QUANTITY_ONLY**: The subscription quantity is specified
 	// directly on the subscription. `initial_quantity` must be provided with this
@@ -1708,6 +1733,7 @@ type V1PackageGetResponseDataSubscription struct {
 		FiatCreditTypeID       respjson.Field
 		InitialQuantity        respjson.Field
 		Name                   respjson.Field
+		PaymentGateConfig      respjson.Field
 		QuantityManagementMode respjson.Field
 		SeatConfig             respjson.Field
 		StartingAtOffset       respjson.Field
@@ -1847,6 +1873,30 @@ type V1PackageGetResponseDataSubscriptionDuration struct {
 // Returns the unmodified JSON received from the API
 func (r V1PackageGetResponseDataSubscriptionDuration) RawJSON() string { return r.JSON.raw }
 func (r *V1PackageGetResponseDataSubscriptionDuration) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V1PackageGetResponseDataSubscriptionPaymentGateConfig struct {
+	// Successful Stripe payment gates access to the subscription.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type" api:"required"`
+	// Determines whether Stripe calculates tax for the payment-gated subscription.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PaymentGateType respjson.Field
+		TaxType         respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V1PackageGetResponseDataSubscriptionPaymentGateConfig) RawJSON() string { return r.JSON.raw }
+func (r *V1PackageGetResponseDataSubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -2154,13 +2204,17 @@ type V1PackageListResponseCommitInvoiceSchedule struct {
 	// If true, this schedule will not generate an invoice.
 	DoNotInvoice  bool                                                     `json:"do_not_invoice" api:"required"`
 	ScheduleItems []V1PackageListResponseCommitInvoiceScheduleScheduleItem `json:"schedule_items" api:"required"`
+	// Fiat minor units (for example, USD cents) charged per unused native unit of a
+	// quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64 `json:"quantity_to_fiat_conversion_rate"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreditType    respjson.Field
-		DoNotInvoice  respjson.Field
-		ScheduleItems respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		CreditType                   respjson.Field
+		DoNotInvoice                 respjson.Field
+		ScheduleItems                respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -2392,12 +2446,16 @@ func (r *V1PackageListResponseScheduledChargeProduct) UnmarshalJSON(data []byte)
 type V1PackageListResponseScheduledChargeSchedule struct {
 	CreditType    shared.CreditTypeData                                      `json:"credit_type" api:"required"`
 	ScheduleItems []V1PackageListResponseScheduledChargeScheduleScheduleItem `json:"schedule_items" api:"required"`
+	// Fiat minor units (for example, USD cents) charged per unused native unit of a
+	// quantity-based postpaid commit.
+	QuantityToFiatConversionRate float64 `json:"quantity_to_fiat_conversion_rate"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
-		CreditType    respjson.Field
-		ScheduleItems respjson.Field
-		ExtraFields   map[string]respjson.Field
-		raw           string
+		CreditType                   respjson.Field
+		ScheduleItems                respjson.Field
+		QuantityToFiatConversionRate respjson.Field
+		ExtraFields                  map[string]respjson.Field
+		raw                          string
 	} `json:"-"`
 }
 
@@ -2985,11 +3043,19 @@ type V1PackageListResponseRecurringCommitSubscriptionConfig struct {
 	Allocation              string                                                                        `json:"allocation" api:"required"`
 	ApplySeatIncreaseConfig V1PackageListResponseRecurringCommitSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config" api:"required"`
 	SubscriptionTemplateID  string                                                                        `json:"subscription_template_id" api:"required" format:"uuid"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the subscription is payment-gated. `BILLING_PERIOD_PAID` releases each
+	// balance after payment for its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY`
+	// releases all balances after the first payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Allocation              respjson.Field
 		ApplySeatIncreaseConfig respjson.Field
 		SubscriptionTemplateID  respjson.Field
+		AccessPolicy            respjson.Field
 		ExtraFields             map[string]respjson.Field
 		raw                     string
 	} `json:"-"`
@@ -3265,11 +3331,19 @@ type V1PackageListResponseRecurringCreditSubscriptionConfig struct {
 	Allocation              string                                                                        `json:"allocation" api:"required"`
 	ApplySeatIncreaseConfig V1PackageListResponseRecurringCreditSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config" api:"required"`
 	SubscriptionTemplateID  string                                                                        `json:"subscription_template_id" api:"required" format:"uuid"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the subscription is payment-gated. `BILLING_PERIOD_PAID` releases each
+	// balance after payment for its billing period. `INITIAL_BILLING_PERIOD_PAID_ONLY`
+	// releases all balances after the first payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
 	JSON struct {
 		Allocation              respjson.Field
 		ApplySeatIncreaseConfig respjson.Field
 		SubscriptionTemplateID  respjson.Field
+		AccessPolicy            respjson.Field
 		ExtraFields             map[string]respjson.Field
 		raw                     string
 	} `json:"-"`
@@ -3381,12 +3455,13 @@ type V1PackageListResponseSubscription struct {
 	// unit instead of the fiat currency.
 	CustomCreditTypeID string `json:"custom_credit_type_id" format:"uuid"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields     map[string]string                         `json:"custom_fields"`
-	Description      string                                    `json:"description"`
-	Duration         V1PackageListResponseSubscriptionDuration `json:"duration"`
-	FiatCreditTypeID string                                    `json:"fiat_credit_type_id" format:"uuid"`
-	InitialQuantity  float64                                   `json:"initial_quantity"`
-	Name             string                                    `json:"name"`
+	CustomFields      map[string]string                                  `json:"custom_fields"`
+	Description       string                                             `json:"description"`
+	Duration          V1PackageListResponseSubscriptionDuration          `json:"duration"`
+	FiatCreditTypeID  string                                             `json:"fiat_credit_type_id" format:"uuid"`
+	InitialQuantity   float64                                            `json:"initial_quantity"`
+	Name              string                                             `json:"name"`
+	PaymentGateConfig V1PackageListResponseSubscriptionPaymentGateConfig `json:"payment_gate_config"`
 	// Determines how the subscription's quantity is controlled. Defaults to
 	// QUANTITY_ONLY. **QUANTITY_ONLY**: The subscription quantity is specified
 	// directly on the subscription. `initial_quantity` must be provided with this
@@ -3419,6 +3494,7 @@ type V1PackageListResponseSubscription struct {
 		FiatCreditTypeID       respjson.Field
 		InitialQuantity        respjson.Field
 		Name                   respjson.Field
+		PaymentGateConfig      respjson.Field
 		QuantityManagementMode respjson.Field
 		SeatConfig             respjson.Field
 		StartingAtOffset       respjson.Field
@@ -3556,6 +3632,30 @@ type V1PackageListResponseSubscriptionDuration struct {
 // Returns the unmodified JSON received from the API
 func (r V1PackageListResponseSubscriptionDuration) RawJSON() string { return r.JSON.raw }
 func (r *V1PackageListResponseSubscriptionDuration) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+type V1PackageListResponseSubscriptionPaymentGateConfig struct {
+	// Successful Stripe payment gates access to the subscription.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type" api:"required"`
+	// Determines whether Stripe calculates tax for the payment-gated subscription.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type"`
+	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
+	JSON struct {
+		PaymentGateType respjson.Field
+		TaxType         respjson.Field
+		ExtraFields     map[string]respjson.Field
+		raw             string
+	} `json:"-"`
+}
+
+// Returns the unmodified JSON received from the API
+func (r V1PackageListResponseSubscriptionPaymentGateConfig) RawJSON() string { return r.JSON.raw }
+func (r *V1PackageListResponseSubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
 	return apijson.UnmarshalRoot(data, r)
 }
 
@@ -3738,8 +3838,8 @@ const (
 // The properties AccessSchedule, ProductID, Type are required.
 type V1PackageNewParamsCommit struct {
 	// Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-	// commits only one schedule item is allowed and amount must match invoice_schedule
-	// total.
+	// commits only one schedule item is allowed. Spend access must match the invoice
+	// total; quantity access specifies the native unit obligation.
 	AccessSchedule V1PackageNewParamsCommitAccessSchedule `json:"access_schedule,omitzero" api:"required"`
 	ProductID      string                                 `json:"product_id" api:"required" format:"uuid"`
 	// Any of "PREPAID", "POSTPAID".
@@ -3766,10 +3866,11 @@ type V1PackageNewParamsCommit struct {
 	ApplicableProductTags []string `json:"applicable_product_tags,omitzero"`
 	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
 	CustomFields map[string]string `json:"custom_fields,omitzero"`
-	// Required for "POSTPAID" commits: the true up invoice will be generated at this
-	// time and only one schedule item is allowed; the total must match access_schedule
-	// amount. Optional for "PREPAID" commits: if not provided, this will be a
-	// "complimentary" commit with no invoice.
+	// Required for "POSTPAID" commits: one true-up invoice date at or after access
+	// ends. Spend totals must match access; quantity commits require
+	// quantity_to_fiat_conversion_rate and invoice items containing only date_offset.
+	// Optional for "PREPAID" commits: if not provided, this will be a "complimentary"
+	// commit with no invoice.
 	InvoiceSchedule V1PackageNewParamsCommitInvoiceSchedule `json:"invoice_schedule,omitzero"`
 	// Any of "COMMIT_RATE", "LIST_RATE".
 	RateType string `json:"rate_type,omitzero"`
@@ -3799,8 +3900,8 @@ func init() {
 }
 
 // Required: Schedule for distributing the commit to the customer. For "POSTPAID"
-// commits only one schedule item is allowed and amount must match invoice_schedule
-// total.
+// commits only one schedule item is allowed. Spend access must match the invoice
+// total; quantity access specifies the native unit obligation.
 //
 // The property ScheduleItems is required.
 type V1PackageNewParamsCommitAccessSchedule struct {
@@ -3898,19 +3999,25 @@ func init() {
 	)
 }
 
-// Required for "POSTPAID" commits: the true up invoice will be generated at this
-// time and only one schedule item is allowed; the total must match access_schedule
-// amount. Optional for "PREPAID" commits: if not provided, this will be a
-// "complimentary" commit with no invoice.
+// Required for "POSTPAID" commits: one true-up invoice date at or after access
+// ends. Spend totals must match access; quantity commits require
+// quantity_to_fiat_conversion_rate and invoice items containing only date_offset.
+// Optional for "PREPAID" commits: if not provided, this will be a "complimentary"
+// commit with no invoice.
 //
 // The property ScheduleItems is required.
 type V1PackageNewParamsCommitInvoiceSchedule struct {
-	// Either provide amount or provide both unit_price and quantity.
+	// Provide both unit_price and quantity, except for quantity postpaid commits,
+	// which require only date_offset.
 	ScheduleItems []V1PackageNewParamsCommitInvoiceScheduleScheduleItem `json:"schedule_items,omitzero" api:"required"`
 	// Defaults to USD (cents) if not passed.
 	CreditTypeID param.Opt[string] `json:"credit_type_id,omitzero" format:"uuid"`
 	// If true, this schedule will not generate an invoice.
 	DoNotInvoice param.Opt[bool] `json:"do_not_invoice,omitzero"`
+	// Fiat minor units (for example, USD cents) per unused native unit of a
+	// quantity-based postpaid commit. When provided, invoice items contain only
+	// date_offset.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	paramObj
 }
 
@@ -3922,16 +4029,16 @@ func (r *V1PackageNewParamsCommitInvoiceSchedule) UnmarshalJSON(data []byte) err
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The properties DateOffset, Quantity, UnitPrice are required.
+// The property DateOffset is required.
 type V1PackageNewParamsCommitInvoiceScheduleScheduleItem struct {
 	// Date relative to the contract start date.
 	DateOffset V1PackageNewParamsCommitInvoiceScheduleScheduleItemDateOffset `json:"date_offset,omitzero" api:"required"`
 	// Quantity for the charge. Will be multiplied by unit_price to determine the
 	// amount.
-	Quantity float64 `json:"quantity" api:"required"`
+	Quantity param.Opt[float64] `json:"quantity,omitzero"`
 	// Unit price for the charge. Will be multiplied by quantity to determine the
 	// amount.
-	UnitPrice float64 `json:"unit_price" api:"required"`
+	UnitPrice param.Opt[float64] `json:"unit_price,omitzero"`
 	paramObj
 }
 
@@ -4655,6 +4762,14 @@ type V1PackageNewParamsRecurringCommitSubscriptionConfig struct {
 	ApplySeatIncreaseConfig V1PackageNewParamsRecurringCommitSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config,omitzero" api:"required"`
 	// ID of the subscription to configure on the recurring commit/credit.
 	SubscriptionID string `json:"subscription_id" api:"required"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+	// each balance after payment for its billing period.
+	// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+	// payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy,omitzero"`
 	// If set to POOLED, allocation added per seat is pooled across the account. If set
 	// to INDIVIDUAL, each seat in the subscription will have its own allocation.
 	//
@@ -4672,6 +4787,9 @@ func (r *V1PackageNewParamsRecurringCommitSubscriptionConfig) UnmarshalJSON(data
 }
 
 func init() {
+	apijson.RegisterFieldValidator[V1PackageNewParamsRecurringCommitSubscriptionConfig](
+		"access_policy", "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY",
+	)
 	apijson.RegisterFieldValidator[V1PackageNewParamsRecurringCommitSubscriptionConfig](
 		"allocation", "INDIVIDUAL", "POOLED",
 	)
@@ -4942,6 +5060,14 @@ type V1PackageNewParamsRecurringCreditSubscriptionConfig struct {
 	ApplySeatIncreaseConfig V1PackageNewParamsRecurringCreditSubscriptionConfigApplySeatIncreaseConfig `json:"apply_seat_increase_config,omitzero" api:"required"`
 	// ID of the subscription to configure on the recurring commit/credit.
 	SubscriptionID string `json:"subscription_id" api:"required"`
+	// Controls when a customer can access recurring commit or credit child balances
+	// when the attached subscription is payment-gated. `BILLING_PERIOD_PAID` releases
+	// each balance after payment for its billing period.
+	// `INITIAL_BILLING_PERIOD_PAID_ONLY` releases all balances after the first
+	// payment.
+	//
+	// Any of "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY".
+	AccessPolicy string `json:"access_policy,omitzero"`
 	// If set to POOLED, allocation added per seat is pooled across the account. If set
 	// to INDIVIDUAL, each seat in the subscription will have its own allocation.
 	//
@@ -4959,6 +5085,9 @@ func (r *V1PackageNewParamsRecurringCreditSubscriptionConfig) UnmarshalJSON(data
 }
 
 func init() {
+	apijson.RegisterFieldValidator[V1PackageNewParamsRecurringCreditSubscriptionConfig](
+		"access_policy", "BILLING_PERIOD_PAID", "INITIAL_BILLING_PERIOD_PAID_ONLY",
+	)
 	apijson.RegisterFieldValidator[V1PackageNewParamsRecurringCreditSubscriptionConfig](
 		"allocation", "INDIVIDUAL", "POOLED",
 	)
@@ -5003,10 +5132,15 @@ func (r *V1PackageNewParamsScheduledCharge) UnmarshalJSON(data []byte) error {
 //
 // The property ScheduleItems is required.
 type V1PackageNewParamsScheduledChargeSchedule struct {
-	// Either provide amount or provide both unit_price and quantity.
+	// Provide both unit_price and quantity, except for quantity postpaid commits,
+	// which require only date_offset.
 	ScheduleItems []V1PackageNewParamsScheduledChargeScheduleScheduleItem `json:"schedule_items,omitzero" api:"required"`
 	// Defaults to USD (cents) if not passed.
 	CreditTypeID param.Opt[string] `json:"credit_type_id,omitzero" format:"uuid"`
+	// Fiat minor units (for example, USD cents) per unused native unit of a
+	// quantity-based postpaid commit. When provided, invoice items contain only
+	// date_offset.
+	QuantityToFiatConversionRate param.Opt[float64] `json:"quantity_to_fiat_conversion_rate,omitzero"`
 	paramObj
 }
 
@@ -5018,16 +5152,16 @@ func (r *V1PackageNewParamsScheduledChargeSchedule) UnmarshalJSON(data []byte) e
 	return apijson.UnmarshalRoot(data, r)
 }
 
-// The properties DateOffset, Quantity, UnitPrice are required.
+// The property DateOffset is required.
 type V1PackageNewParamsScheduledChargeScheduleScheduleItem struct {
 	// Date relative to the contract start date.
 	DateOffset V1PackageNewParamsScheduledChargeScheduleScheduleItemDateOffset `json:"date_offset,omitzero" api:"required"`
 	// Quantity for the charge. Will be multiplied by unit_price to determine the
 	// amount.
-	Quantity float64 `json:"quantity" api:"required"`
+	Quantity param.Opt[float64] `json:"quantity,omitzero"`
 	// Unit price for the charge. Will be multiplied by quantity to determine the
 	// amount.
-	UnitPrice float64 `json:"unit_price" api:"required"`
+	UnitPrice param.Opt[float64] `json:"unit_price,omitzero"`
 	paramObj
 }
 
@@ -5163,7 +5297,8 @@ type V1PackageNewParamsSubscription struct {
 	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Lifetime of the subscription from its start. If not provided, subscription
 	// inherits contract end date.
-	Duration V1PackageNewParamsSubscriptionDuration `json:"duration,omitzero"`
+	Duration          V1PackageNewParamsSubscriptionDuration          `json:"duration,omitzero"`
+	PaymentGateConfig V1PackageNewParamsSubscriptionPaymentGateConfig `json:"payment_gate_config,omitzero"`
 	// Determines how the subscription's quantity is controlled. Defaults to
 	// QUANTITY_ONLY. **QUANTITY_ONLY**: The subscription quantity is specified
 	// directly on the subscription. `initial_quantity` must be provided with this
@@ -5337,6 +5472,39 @@ func (r *V1PackageNewParamsSubscriptionDuration) UnmarshalJSON(data []byte) erro
 func init() {
 	apijson.RegisterFieldValidator[V1PackageNewParamsSubscriptionDuration](
 		"unit", "DAYS", "WEEKS", "MONTHS", "YEARS",
+	)
+}
+
+// The property PaymentGateType is required.
+type V1PackageNewParamsSubscriptionPaymentGateConfig struct {
+	// Gate access to the subscription based on successful collection of payment.
+	// Select STRIPE for Metronome to facilitate payment via Stripe.
+	//
+	// Any of "STRIPE".
+	PaymentGateType string `json:"payment_gate_type,omitzero" api:"required"`
+	// Stripe tax is only supported for Stripe payment gateway. Select NONE if you do
+	// not wish Metronome to calculate tax on your behalf. Leaving this field blank
+	// will default to NONE.
+	//
+	// Any of "NONE", "STRIPE".
+	TaxType string `json:"tax_type,omitzero"`
+	paramObj
+}
+
+func (r V1PackageNewParamsSubscriptionPaymentGateConfig) MarshalJSON() (data []byte, err error) {
+	type shadow V1PackageNewParamsSubscriptionPaymentGateConfig
+	return param.MarshalObject(r, (*shadow)(&r))
+}
+func (r *V1PackageNewParamsSubscriptionPaymentGateConfig) UnmarshalJSON(data []byte) error {
+	return apijson.UnmarshalRoot(data, r)
+}
+
+func init() {
+	apijson.RegisterFieldValidator[V1PackageNewParamsSubscriptionPaymentGateConfig](
+		"payment_gate_type", "STRIPE",
+	)
+	apijson.RegisterFieldValidator[V1PackageNewParamsSubscriptionPaymentGateConfig](
+		"tax_type", "NONE", "STRIPE",
 	)
 }
 
