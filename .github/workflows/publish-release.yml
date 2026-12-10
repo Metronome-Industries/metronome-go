@@ -6,7 +6,7 @@
 #
 # Required secrets:
 #   package-release: STLC_BOT_APP_ID and STLC_BOT_APP_PRIVATE_KEY.
-#   Reuse the existing STLC App; request Contents and Pull requests write only.
+#   Reuse the existing STLC App; request Contents, Pull requests, and Workflows write.
 
 name: Publish Release
 
@@ -81,6 +81,7 @@ jobs:
           repositories: metronome-go
           permission-contents: write
           permission-pull-requests: write
+          permission-workflows: write
 
       - uses: googleapis/release-please-action@v4
         with:
