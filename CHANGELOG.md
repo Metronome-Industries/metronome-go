@@ -1,5 +1,18 @@
 # Changelog
 
+## [3.16.0](https://github.com/Metronome-Industries/metronome-go/compare/v3.15.0...v3.16.0) (2026-12-11)
+
+
+### Features
+
+* add fields and endpoint to support payment gated subscriptions ([2f2f4ff](https://github.com/Metronome-Industries/metronome-go/commit/2f2f4ff9c7448e43ec65d90432ab5b0964e69d59))
+
+
+### Chores
+
+* promote SDK changes from staging ([b2298a6](https://github.com/Metronome-Industries/metronome-go/commit/b2298a634ee7444441c92bc55c714397b4cdc03b))
+* promote SDK changes from staging ([a217040](https://github.com/Metronome-Industries/metronome-go/commit/a2170406575144da01c1e28f130e1d1fecfc3ee1))
+
 ## [3.15.0](https://github.com/Metronome-Industries/metronome-go/compare/v3.14.0...v3.15.0) (2026-12-04)
 
 
