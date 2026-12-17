@@ -382,8 +382,11 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 			AnchorDate:            metronome.Time(time.Now()),
 			ApplicableProductIDs:  []string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
 			ApplicableProductTags: []string{"string"},
-			Description:           metronome.String("description"),
-			EndingBefore:          metronome.Time(time.Now()),
+			CustomFields: map[string]string{
+				"foo": "string",
+			},
+			Description:  metronome.String("description"),
+			EndingBefore: metronome.Time(time.Now()),
 			HierarchyConfiguration: shared.CommitHierarchyConfigurationParam{
 				ChildAccess: shared.CommitHierarchyConfigurationChildAccessUnionParam{
 					OfCommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAll: &shared.CommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAllParam{
@@ -449,8 +452,11 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 			AnchorDate:            metronome.Time(time.Now()),
 			ApplicableProductIDs:  []string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
 			ApplicableProductTags: []string{"string"},
-			Description:           metronome.String("description"),
-			EndingBefore:          metronome.Time(time.Now()),
+			CustomFields: map[string]string{
+				"foo": "string",
+			},
+			Description:  metronome.String("description"),
+			EndingBefore: metronome.Time(time.Now()),
 			HierarchyConfiguration: shared.CommitHierarchyConfigurationParam{
 				ChildAccess: shared.CommitHierarchyConfigurationChildAccessUnionParam{
 					OfCommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAll: &shared.CommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAllParam{
@@ -627,6 +633,7 @@ func TestV2ContractEditWithOptionalParams(t *testing.T) {
 			TemporaryID: metronome.String("temporary_id"),
 		}},
 		AllowContractEndingBeforeFinalizedInvoice: metronome.Bool(true),
+		AllowSubhourAlignment:                     metronome.Bool(true),
 		ArchiveCommits: []metronome.V2ContractEditParamsArchiveCommit{{
 			ID: "182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e",
 		}},

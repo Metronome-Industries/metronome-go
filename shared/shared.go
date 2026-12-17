@@ -3477,6 +3477,8 @@ type ContractV2RecurringCommit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                          `json:"applicable_product_tags"`
 	Contract              ContractV2RecurringCommitContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -3528,6 +3530,7 @@ type ContractV2RecurringCommit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field
@@ -3740,6 +3743,8 @@ type ContractV2RecurringCredit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                          `json:"applicable_product_tags"`
 	Contract              ContractV2RecurringCreditContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -3789,6 +3794,7 @@ type ContractV2RecurringCredit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field
@@ -4629,6 +4635,8 @@ type ContractWithoutAmendmentsRecurringCommit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                                         `json:"applicable_product_tags"`
 	Contract              ContractWithoutAmendmentsRecurringCommitContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -4680,6 +4688,7 @@ type ContractWithoutAmendmentsRecurringCommit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field
@@ -4900,6 +4909,8 @@ type ContractWithoutAmendmentsRecurringCredit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                                         `json:"applicable_product_tags"`
 	Contract              ContractWithoutAmendmentsRecurringCreditContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -4949,6 +4960,7 @@ type ContractWithoutAmendmentsRecurringCredit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field

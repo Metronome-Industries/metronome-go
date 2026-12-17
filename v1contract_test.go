@@ -28,8 +28,9 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 		option.WithBearerToken("My Bearer Token"),
 	)
 	_, err := client.V1.Contracts.New(context.TODO(), metronome.V1ContractNewParams{
-		CustomerID: "13117714-3f05-48e5-a6e9-a66093f13b4d",
-		StartingAt: time.Now(),
+		CustomerID:            "13117714-3f05-48e5-a6e9-a66093f13b4d",
+		StartingAt:            time.Now(),
+		AllowSubhourAlignment: metronome.Bool(true),
 		BillingProviderConfiguration: metronome.V1ContractNewParamsBillingProviderConfiguration{
 			BillingProvider:                "stripe",
 			BillingProviderConfigurationID: metronome.String("182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"),
@@ -404,8 +405,11 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 				AnchorDate:            metronome.Time(time.Now()),
 				ApplicableProductIDs:  []string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
 				ApplicableProductTags: []string{"string"},
-				Description:           metronome.String("description"),
-				EndingBefore:          metronome.Time(time.Now()),
+				CustomFields: map[string]string{
+					"foo": "string",
+				},
+				Description:  metronome.String("description"),
+				EndingBefore: metronome.Time(time.Now()),
 				HierarchyConfiguration: shared.CommitHierarchyConfigurationParam{
 					ChildAccess: shared.CommitHierarchyConfigurationChildAccessUnionParam{
 						OfCommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAll: &shared.CommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAllParam{
@@ -473,8 +477,11 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 				AnchorDate:            metronome.Time(time.Now()),
 				ApplicableProductIDs:  []string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
 				ApplicableProductTags: []string{"string"},
-				Description:           metronome.String("description"),
-				EndingBefore:          metronome.Time(time.Now()),
+				CustomFields: map[string]string{
+					"foo": "string",
+				},
+				Description:  metronome.String("description"),
+				EndingBefore: metronome.Time(time.Now()),
 				HierarchyConfiguration: shared.CommitHierarchyConfigurationParam{
 					ChildAccess: shared.CommitHierarchyConfigurationChildAccessUnionParam{
 						OfCommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAll: &shared.CommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAllParam{
@@ -803,8 +810,11 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 			AnchorDate:            metronome.Time(time.Now()),
 			ApplicableProductIDs:  []string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
 			ApplicableProductTags: []string{"string"},
-			Description:           metronome.String("description"),
-			EndingBefore:          metronome.Time(time.Now()),
+			CustomFields: map[string]string{
+				"foo": "string",
+			},
+			Description:  metronome.String("description"),
+			EndingBefore: metronome.Time(time.Now()),
 			HierarchyConfiguration: shared.CommitHierarchyConfigurationParam{
 				ChildAccess: shared.CommitHierarchyConfigurationChildAccessUnionParam{
 					OfCommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAll: &shared.CommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAllParam{
@@ -870,8 +880,11 @@ func TestV1ContractNewWithOptionalParams(t *testing.T) {
 			AnchorDate:            metronome.Time(time.Now()),
 			ApplicableProductIDs:  []string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
 			ApplicableProductTags: []string{"string"},
-			Description:           metronome.String("description"),
-			EndingBefore:          metronome.Time(time.Now()),
+			CustomFields: map[string]string{
+				"foo": "string",
+			},
+			Description:  metronome.String("description"),
+			EndingBefore: metronome.Time(time.Now()),
 			HierarchyConfiguration: shared.CommitHierarchyConfigurationParam{
 				ChildAccess: shared.CommitHierarchyConfigurationChildAccessUnionParam{
 					OfCommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAll: &shared.CommitHierarchyConfigurationChildAccessCommitHierarchyChildAccessAllParam{
@@ -1830,6 +1843,7 @@ func TestV1ContractUpdateEndDateWithOptionalParams(t *testing.T) {
 		ContractID:                        "d7abd0cd-4ae9-4db7-8676-e986a4ebd8dc",
 		CustomerID:                        "13117714-3f05-48e5-a6e9-a66093f13b4d",
 		AllowEndingBeforeFinalizedInvoice: metronome.Bool(true),
+		AllowSubhourAlignment:             metronome.Bool(true),
 		EndingBefore:                      metronome.Time(time.Now()),
 	})
 	if err != nil {

@@ -265,7 +265,10 @@ func TestV1PackageNewWithOptionalParams(t *testing.T) {
 			AnchorDate:            "SUBSCRIPTION_START",
 			ApplicableProductIDs:  []string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
 			ApplicableProductTags: []string{"string"},
-			Description:           metronome.String("description"),
+			CustomFields: map[string]string{
+				"foo": "string",
+			},
+			Description: metronome.String("description"),
 			Duration: metronome.V1PackageNewParamsRecurringCommitDuration{
 				Unit:  "DAYS",
 				Value: 0,
@@ -330,7 +333,10 @@ func TestV1PackageNewWithOptionalParams(t *testing.T) {
 			AnchorDate:            "SUBSCRIPTION_START",
 			ApplicableProductIDs:  []string{"182bd5e5-6e1a-4fe4-a799-aa6d9a6ab26e"},
 			ApplicableProductTags: []string{"string"},
-			Description:           metronome.String("description"),
+			CustomFields: map[string]string{
+				"foo": "string",
+			},
+			Description: metronome.String("description"),
 			Duration: metronome.V1PackageNewParamsRecurringCreditDuration{
 				Unit:  "DAYS",
 				Value: 0,
