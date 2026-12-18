@@ -6314,7 +6314,8 @@ type PaymentGateConfig struct {
 	// Gate access to the commit balance based on successful collection of payment.
 	// Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 	// facilitate payment using your own payment integration. Select NONE if you do not
-	// wish to payment gate the commit balance.
+	// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+	// the commit's invoice and sends it to the contract's billing provider.
 	//
 	// Any of "NONE", "STRIPE", "EXTERNAL".
 	PaymentGateType PaymentGateConfigPaymentGateType `json:"payment_gate_type" api:"required"`
@@ -6357,7 +6358,8 @@ func (r PaymentGateConfig) ToParam() PaymentGateConfigParam {
 // Gate access to the commit balance based on successful collection of payment.
 // Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 // facilitate payment using your own payment integration. Select NONE if you do not
-// wish to payment gate the commit balance.
+// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+// the commit's invoice and sends it to the contract's billing provider.
 type PaymentGateConfigPaymentGateType string
 
 const (
@@ -6430,7 +6432,8 @@ type PaymentGateConfigParam struct {
 	// Gate access to the commit balance based on successful collection of payment.
 	// Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 	// facilitate payment using your own payment integration. Select NONE if you do not
-	// wish to payment gate the commit balance.
+	// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+	// the commit's invoice and sends it to the contract's billing provider.
 	//
 	// Any of "NONE", "STRIPE", "EXTERNAL".
 	PaymentGateType PaymentGateConfigPaymentGateType `json:"payment_gate_type,omitzero" api:"required"`
@@ -6508,7 +6511,8 @@ type PaymentGateConfigV2 struct {
 	// Gate access to the commit balance based on successful collection of payment.
 	// Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 	// facilitate payment using your own payment integration. Select NONE if you do not
-	// wish to payment gate the commit balance.
+	// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+	// the commit's invoice and sends it to the contract's billing provider.
 	//
 	// Any of "NONE", "STRIPE", "EXTERNAL".
 	PaymentGateType PaymentGateConfigV2PaymentGateType `json:"payment_gate_type" api:"required"`
@@ -6551,7 +6555,8 @@ func (r PaymentGateConfigV2) ToParam() PaymentGateConfigV2Param {
 // Gate access to the commit balance based on successful collection of payment.
 // Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 // facilitate payment using your own payment integration. Select NONE if you do not
-// wish to payment gate the commit balance.
+// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+// the commit's invoice and sends it to the contract's billing provider.
 type PaymentGateConfigV2PaymentGateType string
 
 const (
@@ -6624,7 +6629,8 @@ type PaymentGateConfigV2Param struct {
 	// Gate access to the commit balance based on successful collection of payment.
 	// Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 	// facilitate payment using your own payment integration. Select NONE if you do not
-	// wish to payment gate the commit balance.
+	// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+	// the commit's invoice and sends it to the contract's billing provider.
 	//
 	// Any of "NONE", "STRIPE", "EXTERNAL".
 	PaymentGateType PaymentGateConfigV2PaymentGateType `json:"payment_gate_type,omitzero" api:"required"`

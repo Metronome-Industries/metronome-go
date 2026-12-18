@@ -6389,7 +6389,9 @@ type V2ContractEditParamsAddCommit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
@@ -6736,7 +6738,9 @@ type V2ContractEditParamsAddCredit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple credits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
@@ -9285,7 +9289,8 @@ type V2ContractEditCommitParams struct {
 	// ID of the customer whose commit is being edited
 	CustomerID string `json:"customer_id" api:"required" format:"uuid"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. To consume credits and commits in earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Updated description for the commit
 	Description param.Opt[string] `json:"description,omitzero"`
@@ -9481,7 +9486,8 @@ type V2ContractEditCreditParams struct {
 	// ID of the customer whose credit is being edited
 	CustomerID string `json:"customer_id" api:"required" format:"uuid"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. To consume credits and commits in earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Updated description for the credit
 	Description param.Opt[string] `json:"description,omitzero"`

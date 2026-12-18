@@ -278,7 +278,9 @@ type V1CustomerCommitNewParams struct {
 	AccessSchedule V1CustomerCommitNewParamsAccessSchedule `json:"access_schedule,omitzero" api:"required"`
 	CustomerID     string                                  `json:"customer_id" api:"required" format:"uuid"`
 	// If multiple credits or commits are applicable, the one with the lower priority
-	// will apply first.
+	// will apply first. To consume credits and commits in earliest-expiration-first
+	// order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority float64 `json:"priority" api:"required"`
 	// ID of the fixed product associated with the commit. This is required because
 	// products are used to invoice the commit amount.

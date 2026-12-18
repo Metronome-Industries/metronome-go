@@ -2546,7 +2546,9 @@ type V1ContractNewParamsCommit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	// Quantity postpaid commits do not support rollover; omit this field or set it
@@ -2794,7 +2796,9 @@ type V1ContractNewParamsCredit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple credits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
@@ -3351,7 +3355,9 @@ type V1ContractNewParamsPackageCustomizationsAddCommit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	// Quantity postpaid commits do not support rollover; omit this field or set it
@@ -3599,7 +3605,9 @@ type V1ContractNewParamsPackageCustomizationsAddCredit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple credits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
@@ -6264,7 +6272,9 @@ type V1ContractAmendParamsCommit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	// Quantity postpaid commits do not support rollover; omit this field or set it
@@ -6512,7 +6522,9 @@ type V1ContractAmendParamsCredit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple credits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
