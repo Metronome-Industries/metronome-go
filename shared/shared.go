@@ -3477,6 +3477,8 @@ type ContractV2RecurringCommit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                          `json:"applicable_product_tags"`
 	Contract              ContractV2RecurringCommitContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -3528,6 +3530,7 @@ type ContractV2RecurringCommit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field
@@ -3740,6 +3743,8 @@ type ContractV2RecurringCredit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                          `json:"applicable_product_tags"`
 	Contract              ContractV2RecurringCreditContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -3789,6 +3794,7 @@ type ContractV2RecurringCredit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field
@@ -4629,6 +4635,8 @@ type ContractWithoutAmendmentsRecurringCommit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                                         `json:"applicable_product_tags"`
 	Contract              ContractWithoutAmendmentsRecurringCommitContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -4680,6 +4688,7 @@ type ContractWithoutAmendmentsRecurringCommit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field
@@ -4900,6 +4909,8 @@ type ContractWithoutAmendmentsRecurringCredit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                                         `json:"applicable_product_tags"`
 	Contract              ContractWithoutAmendmentsRecurringCreditContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -4949,6 +4960,7 @@ type ContractWithoutAmendmentsRecurringCredit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field
@@ -6302,7 +6314,8 @@ type PaymentGateConfig struct {
 	// Gate access to the commit balance based on successful collection of payment.
 	// Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 	// facilitate payment using your own payment integration. Select NONE if you do not
-	// wish to payment gate the commit balance.
+	// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+	// the commit's invoice and sends it to the contract's billing provider.
 	//
 	// Any of "NONE", "STRIPE", "EXTERNAL".
 	PaymentGateType PaymentGateConfigPaymentGateType `json:"payment_gate_type" api:"required"`
@@ -6345,7 +6358,8 @@ func (r PaymentGateConfig) ToParam() PaymentGateConfigParam {
 // Gate access to the commit balance based on successful collection of payment.
 // Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 // facilitate payment using your own payment integration. Select NONE if you do not
-// wish to payment gate the commit balance.
+// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+// the commit's invoice and sends it to the contract's billing provider.
 type PaymentGateConfigPaymentGateType string
 
 const (
@@ -6418,7 +6432,8 @@ type PaymentGateConfigParam struct {
 	// Gate access to the commit balance based on successful collection of payment.
 	// Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 	// facilitate payment using your own payment integration. Select NONE if you do not
-	// wish to payment gate the commit balance.
+	// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+	// the commit's invoice and sends it to the contract's billing provider.
 	//
 	// Any of "NONE", "STRIPE", "EXTERNAL".
 	PaymentGateType PaymentGateConfigPaymentGateType `json:"payment_gate_type,omitzero" api:"required"`
@@ -6496,7 +6511,8 @@ type PaymentGateConfigV2 struct {
 	// Gate access to the commit balance based on successful collection of payment.
 	// Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 	// facilitate payment using your own payment integration. Select NONE if you do not
-	// wish to payment gate the commit balance.
+	// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+	// the commit's invoice and sends it to the contract's billing provider.
 	//
 	// Any of "NONE", "STRIPE", "EXTERNAL".
 	PaymentGateType PaymentGateConfigV2PaymentGateType `json:"payment_gate_type" api:"required"`
@@ -6539,7 +6555,8 @@ func (r PaymentGateConfigV2) ToParam() PaymentGateConfigV2Param {
 // Gate access to the commit balance based on successful collection of payment.
 // Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 // facilitate payment using your own payment integration. Select NONE if you do not
-// wish to payment gate the commit balance.
+// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+// the commit's invoice and sends it to the contract's billing provider.
 type PaymentGateConfigV2PaymentGateType string
 
 const (
@@ -6612,7 +6629,8 @@ type PaymentGateConfigV2Param struct {
 	// Gate access to the commit balance based on successful collection of payment.
 	// Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 	// facilitate payment using your own payment integration. Select NONE if you do not
-	// wish to payment gate the commit balance.
+	// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+	// the commit's invoice and sends it to the contract's billing provider.
 	//
 	// Any of "NONE", "STRIPE", "EXTERNAL".
 	PaymentGateType PaymentGateConfigV2PaymentGateType `json:"payment_gate_type,omitzero" api:"required"`

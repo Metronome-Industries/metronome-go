@@ -133,7 +133,7 @@ func (r *V1CustomFieldService) RemoveKey(ctx context.Context, body V1CustomField
 // Sets custom field values on a specific Metronome entity instance. Overwrites
 // existing values for matching keys while preserving other fields. All updates are
 // transactional—either all values are set or none are. Custom field values are
-// limited to 200 characters each.
+// limited to 400 characters each.
 //
 // Adding or updating custom fields on credits, commits, or contracts does not emit
 // `credit.edit`, `commit.edit`, or `contract.edit` events.
@@ -151,7 +151,8 @@ type V1CustomFieldListKeysResponse struct {
 	// "contract_product", "contract", "credit_grant", "customer_plan", "customer",
 	// "discount", "invoice", "plan", "professional_service", "product", "rate_card",
 	// "scheduled_charge", "subscription", "package_commit", "package_credit",
-	// "package_subscription", "package_scheduled_charge".
+	// "package_subscription", "package_scheduled_charge", "recurring_commit",
+	// "recurring_credit", "package_recurring_commit", "package_recurring_credit".
 	Entity V1CustomFieldListKeysResponseEntity `json:"entity" api:"required"`
 	Key    string                              `json:"key" api:"required"`
 	// JSON contains metadata for fields, check presence with [respjson.Field.Valid].
@@ -195,6 +196,10 @@ const (
 	V1CustomFieldListKeysResponseEntityPackageCredit          V1CustomFieldListKeysResponseEntity = "package_credit"
 	V1CustomFieldListKeysResponseEntityPackageSubscription    V1CustomFieldListKeysResponseEntity = "package_subscription"
 	V1CustomFieldListKeysResponseEntityPackageScheduledCharge V1CustomFieldListKeysResponseEntity = "package_scheduled_charge"
+	V1CustomFieldListKeysResponseEntityRecurringCommit        V1CustomFieldListKeysResponseEntity = "recurring_commit"
+	V1CustomFieldListKeysResponseEntityRecurringCredit        V1CustomFieldListKeysResponseEntity = "recurring_credit"
+	V1CustomFieldListKeysResponseEntityPackageRecurringCommit V1CustomFieldListKeysResponseEntity = "package_recurring_commit"
+	V1CustomFieldListKeysResponseEntityPackageRecurringCredit V1CustomFieldListKeysResponseEntity = "package_recurring_credit"
 )
 
 type V1CustomFieldAddKeyParams struct {
@@ -203,7 +208,8 @@ type V1CustomFieldAddKeyParams struct {
 	// "contract_product", "contract", "credit_grant", "customer_plan", "customer",
 	// "discount", "invoice", "plan", "professional_service", "product", "rate_card",
 	// "scheduled_charge", "subscription", "package_commit", "package_credit",
-	// "package_subscription", "package_scheduled_charge".
+	// "package_subscription", "package_scheduled_charge", "recurring_commit",
+	// "recurring_credit", "package_recurring_commit", "package_recurring_credit".
 	Entity V1CustomFieldAddKeyParamsEntity `json:"entity,omitzero" api:"required"`
 	Key    string                          `json:"key" api:"required"`
 	paramObj
@@ -242,6 +248,10 @@ const (
 	V1CustomFieldAddKeyParamsEntityPackageCredit          V1CustomFieldAddKeyParamsEntity = "package_credit"
 	V1CustomFieldAddKeyParamsEntityPackageSubscription    V1CustomFieldAddKeyParamsEntity = "package_subscription"
 	V1CustomFieldAddKeyParamsEntityPackageScheduledCharge V1CustomFieldAddKeyParamsEntity = "package_scheduled_charge"
+	V1CustomFieldAddKeyParamsEntityRecurringCommit        V1CustomFieldAddKeyParamsEntity = "recurring_commit"
+	V1CustomFieldAddKeyParamsEntityRecurringCredit        V1CustomFieldAddKeyParamsEntity = "recurring_credit"
+	V1CustomFieldAddKeyParamsEntityPackageRecurringCommit V1CustomFieldAddKeyParamsEntity = "package_recurring_commit"
+	V1CustomFieldAddKeyParamsEntityPackageRecurringCredit V1CustomFieldAddKeyParamsEntity = "package_recurring_credit"
 )
 
 type V1CustomFieldDeleteValuesParams struct {
@@ -249,7 +259,8 @@ type V1CustomFieldDeleteValuesParams struct {
 	// "contract_product", "contract", "credit_grant", "customer_plan", "customer",
 	// "discount", "invoice", "plan", "professional_service", "product", "rate_card",
 	// "scheduled_charge", "subscription", "package_commit", "package_credit",
-	// "package_subscription", "package_scheduled_charge".
+	// "package_subscription", "package_scheduled_charge", "recurring_commit",
+	// "recurring_credit", "package_recurring_commit", "package_recurring_credit".
 	Entity   V1CustomFieldDeleteValuesParamsEntity `json:"entity,omitzero" api:"required"`
 	EntityID string                                `json:"entity_id" api:"required" format:"uuid"`
 	Keys     []string                              `json:"keys,omitzero" api:"required"`
@@ -289,6 +300,10 @@ const (
 	V1CustomFieldDeleteValuesParamsEntityPackageCredit          V1CustomFieldDeleteValuesParamsEntity = "package_credit"
 	V1CustomFieldDeleteValuesParamsEntityPackageSubscription    V1CustomFieldDeleteValuesParamsEntity = "package_subscription"
 	V1CustomFieldDeleteValuesParamsEntityPackageScheduledCharge V1CustomFieldDeleteValuesParamsEntity = "package_scheduled_charge"
+	V1CustomFieldDeleteValuesParamsEntityRecurringCommit        V1CustomFieldDeleteValuesParamsEntity = "recurring_commit"
+	V1CustomFieldDeleteValuesParamsEntityRecurringCredit        V1CustomFieldDeleteValuesParamsEntity = "recurring_credit"
+	V1CustomFieldDeleteValuesParamsEntityPackageRecurringCommit V1CustomFieldDeleteValuesParamsEntity = "package_recurring_commit"
+	V1CustomFieldDeleteValuesParamsEntityPackageRecurringCredit V1CustomFieldDeleteValuesParamsEntity = "package_recurring_credit"
 )
 
 type V1CustomFieldListKeysParams struct {
@@ -300,7 +315,8 @@ type V1CustomFieldListKeysParams struct {
 	// "contract_product", "contract", "credit_grant", "customer_plan", "customer",
 	// "discount", "invoice", "plan", "professional_service", "product", "rate_card",
 	// "scheduled_charge", "subscription", "package_commit", "package_credit",
-	// "package_subscription", "package_scheduled_charge".
+	// "package_subscription", "package_scheduled_charge", "recurring_commit",
+	// "recurring_credit", "package_recurring_commit", "package_recurring_credit".
 	Entities []string `json:"entities,omitzero"`
 	paramObj
 }
@@ -327,7 +343,8 @@ type V1CustomFieldRemoveKeyParams struct {
 	// "contract_product", "contract", "credit_grant", "customer_plan", "customer",
 	// "discount", "invoice", "plan", "professional_service", "product", "rate_card",
 	// "scheduled_charge", "subscription", "package_commit", "package_credit",
-	// "package_subscription", "package_scheduled_charge".
+	// "package_subscription", "package_scheduled_charge", "recurring_commit",
+	// "recurring_credit", "package_recurring_commit", "package_recurring_credit".
 	Entity V1CustomFieldRemoveKeyParamsEntity `json:"entity,omitzero" api:"required"`
 	Key    string                             `json:"key" api:"required"`
 	paramObj
@@ -366,6 +383,10 @@ const (
 	V1CustomFieldRemoveKeyParamsEntityPackageCredit          V1CustomFieldRemoveKeyParamsEntity = "package_credit"
 	V1CustomFieldRemoveKeyParamsEntityPackageSubscription    V1CustomFieldRemoveKeyParamsEntity = "package_subscription"
 	V1CustomFieldRemoveKeyParamsEntityPackageScheduledCharge V1CustomFieldRemoveKeyParamsEntity = "package_scheduled_charge"
+	V1CustomFieldRemoveKeyParamsEntityRecurringCommit        V1CustomFieldRemoveKeyParamsEntity = "recurring_commit"
+	V1CustomFieldRemoveKeyParamsEntityRecurringCredit        V1CustomFieldRemoveKeyParamsEntity = "recurring_credit"
+	V1CustomFieldRemoveKeyParamsEntityPackageRecurringCommit V1CustomFieldRemoveKeyParamsEntity = "package_recurring_commit"
+	V1CustomFieldRemoveKeyParamsEntityPackageRecurringCredit V1CustomFieldRemoveKeyParamsEntity = "package_recurring_credit"
 )
 
 type V1CustomFieldSetValuesParams struct {
@@ -375,7 +396,8 @@ type V1CustomFieldSetValuesParams struct {
 	// "contract_product", "contract", "credit_grant", "customer_plan", "customer",
 	// "discount", "invoice", "plan", "professional_service", "product", "rate_card",
 	// "scheduled_charge", "subscription", "package_commit", "package_credit",
-	// "package_subscription", "package_scheduled_charge".
+	// "package_subscription", "package_scheduled_charge", "recurring_commit",
+	// "recurring_credit", "package_recurring_commit", "package_recurring_credit".
 	Entity   V1CustomFieldSetValuesParamsEntity `json:"entity,omitzero" api:"required"`
 	EntityID string                             `json:"entity_id" api:"required" format:"uuid"`
 	paramObj
@@ -414,4 +436,8 @@ const (
 	V1CustomFieldSetValuesParamsEntityPackageCredit          V1CustomFieldSetValuesParamsEntity = "package_credit"
 	V1CustomFieldSetValuesParamsEntityPackageSubscription    V1CustomFieldSetValuesParamsEntity = "package_subscription"
 	V1CustomFieldSetValuesParamsEntityPackageScheduledCharge V1CustomFieldSetValuesParamsEntity = "package_scheduled_charge"
+	V1CustomFieldSetValuesParamsEntityRecurringCommit        V1CustomFieldSetValuesParamsEntity = "recurring_commit"
+	V1CustomFieldSetValuesParamsEntityRecurringCredit        V1CustomFieldSetValuesParamsEntity = "recurring_credit"
+	V1CustomFieldSetValuesParamsEntityPackageRecurringCommit V1CustomFieldSetValuesParamsEntity = "package_recurring_commit"
+	V1CustomFieldSetValuesParamsEntityPackageRecurringCredit V1CustomFieldSetValuesParamsEntity = "package_recurring_credit"
 )

@@ -904,7 +904,8 @@ type PaymentGateConfig = shared.PaymentGateConfig
 // Gate access to the commit balance based on successful collection of payment.
 // Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 // facilitate payment using your own payment integration. Select NONE if you do not
-// wish to payment gate the commit balance.
+// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+// the commit's invoice and sends it to the contract's billing provider.
 //
 // This is an alias to an internal type.
 type PaymentGateConfigPaymentGateType = shared.PaymentGateConfigPaymentGateType
@@ -966,7 +967,8 @@ type PaymentGateConfigV2 = shared.PaymentGateConfigV2
 // Gate access to the commit balance based on successful collection of payment.
 // Select STRIPE for Metronome to facilitate payment via Stripe. Select EXTERNAL to
 // facilitate payment using your own payment integration. Select NONE if you do not
-// wish to payment gate the commit balance.
+// wish to payment gate the commit balance. With NONE, Metronome still finalizes
+// the commit's invoice and sends it to the contract's billing provider.
 //
 // This is an alias to an internal type.
 type PaymentGateConfigV2PaymentGateType = shared.PaymentGateConfigV2PaymentGateType

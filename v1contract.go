@@ -953,6 +953,8 @@ type V1ContractNewResponseDataContractRecurringCommit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                                                 `json:"applicable_product_tags"`
 	Contract              V1ContractNewResponseDataContractRecurringCommitContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -1004,6 +1006,7 @@ type V1ContractNewResponseDataContractRecurringCommit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field
@@ -1230,6 +1233,8 @@ type V1ContractNewResponseDataContractRecurringCredit struct {
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string                                                 `json:"applicable_product_tags"`
 	Contract              V1ContractNewResponseDataContractRecurringCreditContract `json:"contract"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
 	// Will be passed down to the individual commits
 	Description string `json:"description"`
 	// Determines when the contract will stop creating recurring commits. Optional
@@ -1279,6 +1284,7 @@ type V1ContractNewResponseDataContractRecurringCredit struct {
 		ApplicableProductIDs   respjson.Field
 		ApplicableProductTags  respjson.Field
 		Contract               respjson.Field
+		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		HierarchyConfiguration respjson.Field
@@ -2389,6 +2395,10 @@ type V1ContractNewParams struct {
 	CustomerID string `json:"customer_id" api:"required" format:"uuid"`
 	// inclusive contract start time
 	StartingAt time.Time `json:"starting_at" api:"required" format:"date-time"`
+	// If true, `starting_at` and `ending_before` may fall off an hour boundary (e.g.
+	// 1:30 instead of 1:00). Defaults to false, which requires both to be on an hour
+	// boundary.
+	AllowSubhourAlignment param.Opt[bool] `json:"allow_subhour_alignment,omitzero"`
 	// exclusive contract end time
 	EndingBefore        param.Opt[time.Time] `json:"ending_before,omitzero" format:"date-time"`
 	Name                param.Opt[string]    `json:"name,omitzero"`
@@ -2536,7 +2546,9 @@ type V1ContractNewParamsCommit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	// Quantity postpaid commits do not support rollover; omit this field or set it
@@ -2784,7 +2796,9 @@ type V1ContractNewParamsCredit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple credits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
@@ -3341,7 +3355,9 @@ type V1ContractNewParamsPackageCustomizationsAddCommit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	// Quantity postpaid commits do not support rollover; omit this field or set it
@@ -3589,7 +3605,9 @@ type V1ContractNewParamsPackageCustomizationsAddCredit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple credits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
@@ -3894,6 +3912,8 @@ type V1ContractNewParamsPackageCustomizationsAddRecurringCommit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids,omitzero" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags,omitzero"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for recurring commit/credit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
 	// The amount the customer should be billed for the commit. Not required.
@@ -4195,6 +4215,8 @@ type V1ContractNewParamsPackageCustomizationsAddRecurringCredit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids,omitzero" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags,omitzero"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for recurring commit/credit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
 	// Determines whether the first and last commit will be prorated. If not provided,
@@ -5004,6 +5026,8 @@ type V1ContractNewParamsRecurringCommit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids,omitzero" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags,omitzero"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for recurring commit/credit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
 	// The amount the customer should be billed for the commit. Not required.
@@ -5294,6 +5318,8 @@ type V1ContractNewParamsRecurringCredit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids,omitzero" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags,omitzero"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for recurring commit/credit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
 	// Determines whether the first and last commit will be prorated. If not provided,
@@ -6246,7 +6272,9 @@ type V1ContractAmendParamsCommit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	// Quantity postpaid commits do not support rollover; omit this field or set it
@@ -6494,7 +6522,9 @@ type V1ContractAmendParamsCredit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple credits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
@@ -7552,6 +7582,9 @@ type V1ContractUpdateEndDateParams struct {
 	// to incorporate the new end date, you can void and regenerate finalized usage
 	// invoices. Defaults to true.
 	AllowEndingBeforeFinalizedInvoice param.Opt[bool] `json:"allow_ending_before_finalized_invoice,omitzero"`
+	// If true, `ending_before` may fall off an hour boundary (e.g. 1:30 instead of
+	// 1:00). Defaults to false, which requires it to be on an hour boundary.
+	AllowSubhourAlignment param.Opt[bool] `json:"allow_subhour_alignment,omitzero"`
 	// RFC 3339 timestamp indicating when the contract will end (exclusive). If not
 	// provided, the contract will be updated to be open-ended.
 	EndingBefore param.Opt[time.Time] `json:"ending_before,omitzero" format:"date-time"`

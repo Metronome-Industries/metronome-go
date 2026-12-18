@@ -267,26 +267,25 @@ func (r *V2ContractEditResponseData) UnmarshalJSON(data []byte) error {
 }
 
 type V2ContractEditResponseDataEdit struct {
-	ID                                      string                                             `json:"id" api:"required" format:"uuid"`
-	AddCommits                              []V2ContractEditResponseDataEditAddCommit          `json:"add_commits"`
-	AddCredits                              []V2ContractEditResponseDataEditAddCredit          `json:"add_credits"`
-	AddDiscounts                            []shared.Discount                                  `json:"add_discounts"`
-	AddOverrides                            []V2ContractEditResponseDataEditAddOverride        `json:"add_overrides"`
-	AddPrepaidBalanceThresholdConfiguration shared.PrepaidBalanceThresholdConfigurationV2      `json:"add_prepaid_balance_threshold_configuration"`
-	AddProServices                          []shared.ProService                                `json:"add_pro_services"`
-	AddRecurringCommits                     []V2ContractEditResponseDataEditAddRecurringCommit `json:"add_recurring_commits"`
-	AddRecurringCredits                     []V2ContractEditResponseDataEditAddRecurringCredit `json:"add_recurring_credits"`
-	AddResellerRoyalties                    []V2ContractEditResponseDataEditAddResellerRoyalty `json:"add_reseller_royalties"`
-	AddScheduledCharges                     []V2ContractEditResponseDataEditAddScheduledCharge `json:"add_scheduled_charges"`
-	AddSpendThresholdConfiguration          shared.SpendThresholdConfigurationV2               `json:"add_spend_threshold_configuration"`
-	// List of subscriptions on the contract.
-	AddSubscriptions        []V2ContractEditResponseDataEditAddSubscription        `json:"add_subscriptions"`
-	AddUsageFilters         []V2ContractEditResponseDataEditAddUsageFilter         `json:"add_usage_filters"`
-	ArchiveCommits          []V2ContractEditResponseDataEditArchiveCommit          `json:"archive_commits"`
-	ArchiveCredits          []V2ContractEditResponseDataEditArchiveCredit          `json:"archive_credits"`
-	ArchiveScheduledCharges []V2ContractEditResponseDataEditArchiveScheduledCharge `json:"archive_scheduled_charges"`
-	RemoveOverrides         []V2ContractEditResponseDataEditRemoveOverride         `json:"remove_overrides"`
-	Timestamp               time.Time                                              `json:"timestamp" format:"date-time"`
+	ID                                      string                                                 `json:"id" api:"required" format:"uuid"`
+	AddCommits                              []V2ContractEditResponseDataEditAddCommit              `json:"add_commits"`
+	AddCredits                              []V2ContractEditResponseDataEditAddCredit              `json:"add_credits"`
+	AddDiscounts                            []shared.Discount                                      `json:"add_discounts"`
+	AddOverrides                            []V2ContractEditResponseDataEditAddOverride            `json:"add_overrides"`
+	AddPrepaidBalanceThresholdConfiguration shared.PrepaidBalanceThresholdConfigurationV2          `json:"add_prepaid_balance_threshold_configuration"`
+	AddProServices                          []shared.ProService                                    `json:"add_pro_services"`
+	AddRecurringCommits                     []V2ContractEditResponseDataEditAddRecurringCommit     `json:"add_recurring_commits"`
+	AddRecurringCredits                     []V2ContractEditResponseDataEditAddRecurringCredit     `json:"add_recurring_credits"`
+	AddResellerRoyalties                    []V2ContractEditResponseDataEditAddResellerRoyalty     `json:"add_reseller_royalties"`
+	AddScheduledCharges                     []V2ContractEditResponseDataEditAddScheduledCharge     `json:"add_scheduled_charges"`
+	AddSpendThresholdConfiguration          shared.SpendThresholdConfigurationV2                   `json:"add_spend_threshold_configuration"`
+	AddSubscriptions                        []V2ContractEditResponseDataEditAddSubscription        `json:"add_subscriptions"`
+	AddUsageFilters                         []V2ContractEditResponseDataEditAddUsageFilter         `json:"add_usage_filters"`
+	ArchiveCommits                          []V2ContractEditResponseDataEditArchiveCommit          `json:"archive_commits"`
+	ArchiveCredits                          []V2ContractEditResponseDataEditArchiveCredit          `json:"archive_credits"`
+	ArchiveScheduledCharges                 []V2ContractEditResponseDataEditArchiveScheduledCharge `json:"archive_scheduled_charges"`
+	RemoveOverrides                         []V2ContractEditResponseDataEditRemoveOverride         `json:"remove_overrides"`
+	Timestamp                               time.Time                                              `json:"timestamp" format:"date-time"`
 	// Prevents the creation of duplicates. If a request to create a record is made
 	// with a previously used uniqueness key, a new record will not be created and the
 	// request will fail with a 409 error.
@@ -796,6 +795,8 @@ func (r *V2ContractEditResponseDataEditAddOverrideProduct) UnmarshalJSON(data []
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A recurring commit added in a contract edit. Leaves out custom_fields, which
+// reflect current values rather than the values at the time of the edit.
 type V2ContractEditResponseDataEditAddRecurringCommit struct {
 	ID string `json:"id" api:"required" format:"uuid"`
 	// The amount of commit to grant.
@@ -1071,6 +1072,8 @@ func (r *V2ContractEditResponseDataEditAddRecurringCommitProrationRoundingInvoic
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A recurring credit added in a contract edit. Leaves out custom_fields, which
+// reflect current values rather than the values at the time of the edit.
 type V2ContractEditResponseDataEditAddRecurringCredit struct {
 	ID string `json:"id" api:"required" format:"uuid"`
 	// The amount of commit to grant.
@@ -1379,6 +1382,9 @@ func (r *V2ContractEditResponseDataEditAddScheduledChargeProduct) UnmarshalJSON(
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A subscription added in a contract edit. Leaves out the subscription's
+// custom_fields, which reflect current values rather than the values at the time
+// of the edit.
 type V2ContractEditResponseDataEditAddSubscription struct {
 	// Previous, current, and next billing periods for the subscription.
 	BillingPeriods V2ContractEditResponseDataEditAddSubscriptionBillingPeriods `json:"billing_periods" api:"required"`
@@ -1407,15 +1413,13 @@ type V2ContractEditResponseDataEditAddSubscription struct {
 	BillingCycleConfig V2ContractEditResponseDataEditAddSubscriptionBillingCycleConfig `json:"billing_cycle_config"`
 	// If provided, the subscription's price will be in terms of this custom pricing
 	// unit instead of the fiat currency.
-	CustomCreditTypeID string `json:"custom_credit_type_id" format:"uuid"`
-	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields      map[string]string                                              `json:"custom_fields"`
-	Description       string                                                         `json:"description"`
-	EndingBefore      time.Time                                                      `json:"ending_before" format:"date-time"`
-	FiatCreditTypeID  string                                                         `json:"fiat_credit_type_id" format:"uuid"`
-	Name              string                                                         `json:"name"`
-	PaidQuantity      float64                                                        `json:"paid_quantity"`
-	PaymentGateConfig V2ContractEditResponseDataEditAddSubscriptionPaymentGateConfig `json:"payment_gate_config"`
+	CustomCreditTypeID string                                                         `json:"custom_credit_type_id" format:"uuid"`
+	Description        string                                                         `json:"description"`
+	EndingBefore       time.Time                                                      `json:"ending_before" format:"date-time"`
+	FiatCreditTypeID   string                                                         `json:"fiat_credit_type_id" format:"uuid"`
+	Name               string                                                         `json:"name"`
+	PaidQuantity       float64                                                        `json:"paid_quantity"`
+	PaymentGateConfig  V2ContractEditResponseDataEditAddSubscriptionPaymentGateConfig `json:"payment_gate_config"`
 	// Custom fields from the subscription product referenced by
 	// `subscription_rate.product`. These are distinct from the subscription instance's
 	// `custom_fields`.
@@ -1436,7 +1440,6 @@ type V2ContractEditResponseDataEditAddSubscription struct {
 		ID                     respjson.Field
 		BillingCycleConfig     respjson.Field
 		CustomCreditTypeID     respjson.Field
-		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		FiatCreditTypeID       respjson.Field
@@ -3220,26 +3223,25 @@ func (r *V2ContractGetEditHistoryResponse) UnmarshalJSON(data []byte) error {
 }
 
 type V2ContractGetEditHistoryResponseData struct {
-	ID                                      string                                                   `json:"id" api:"required" format:"uuid"`
-	AddCommits                              []V2ContractGetEditHistoryResponseDataAddCommit          `json:"add_commits"`
-	AddCredits                              []V2ContractGetEditHistoryResponseDataAddCredit          `json:"add_credits"`
-	AddDiscounts                            []shared.Discount                                        `json:"add_discounts"`
-	AddOverrides                            []V2ContractGetEditHistoryResponseDataAddOverride        `json:"add_overrides"`
-	AddPrepaidBalanceThresholdConfiguration shared.PrepaidBalanceThresholdConfigurationV2            `json:"add_prepaid_balance_threshold_configuration"`
-	AddProServices                          []shared.ProService                                      `json:"add_pro_services"`
-	AddRecurringCommits                     []V2ContractGetEditHistoryResponseDataAddRecurringCommit `json:"add_recurring_commits"`
-	AddRecurringCredits                     []V2ContractGetEditHistoryResponseDataAddRecurringCredit `json:"add_recurring_credits"`
-	AddResellerRoyalties                    []V2ContractGetEditHistoryResponseDataAddResellerRoyalty `json:"add_reseller_royalties"`
-	AddScheduledCharges                     []V2ContractGetEditHistoryResponseDataAddScheduledCharge `json:"add_scheduled_charges"`
-	AddSpendThresholdConfiguration          shared.SpendThresholdConfigurationV2                     `json:"add_spend_threshold_configuration"`
-	// List of subscriptions on the contract.
-	AddSubscriptions        []V2ContractGetEditHistoryResponseDataAddSubscription        `json:"add_subscriptions"`
-	AddUsageFilters         []V2ContractGetEditHistoryResponseDataAddUsageFilter         `json:"add_usage_filters"`
-	ArchiveCommits          []V2ContractGetEditHistoryResponseDataArchiveCommit          `json:"archive_commits"`
-	ArchiveCredits          []V2ContractGetEditHistoryResponseDataArchiveCredit          `json:"archive_credits"`
-	ArchiveScheduledCharges []V2ContractGetEditHistoryResponseDataArchiveScheduledCharge `json:"archive_scheduled_charges"`
-	RemoveOverrides         []V2ContractGetEditHistoryResponseDataRemoveOverride         `json:"remove_overrides"`
-	Timestamp               time.Time                                                    `json:"timestamp" format:"date-time"`
+	ID                                      string                                                       `json:"id" api:"required" format:"uuid"`
+	AddCommits                              []V2ContractGetEditHistoryResponseDataAddCommit              `json:"add_commits"`
+	AddCredits                              []V2ContractGetEditHistoryResponseDataAddCredit              `json:"add_credits"`
+	AddDiscounts                            []shared.Discount                                            `json:"add_discounts"`
+	AddOverrides                            []V2ContractGetEditHistoryResponseDataAddOverride            `json:"add_overrides"`
+	AddPrepaidBalanceThresholdConfiguration shared.PrepaidBalanceThresholdConfigurationV2                `json:"add_prepaid_balance_threshold_configuration"`
+	AddProServices                          []shared.ProService                                          `json:"add_pro_services"`
+	AddRecurringCommits                     []V2ContractGetEditHistoryResponseDataAddRecurringCommit     `json:"add_recurring_commits"`
+	AddRecurringCredits                     []V2ContractGetEditHistoryResponseDataAddRecurringCredit     `json:"add_recurring_credits"`
+	AddResellerRoyalties                    []V2ContractGetEditHistoryResponseDataAddResellerRoyalty     `json:"add_reseller_royalties"`
+	AddScheduledCharges                     []V2ContractGetEditHistoryResponseDataAddScheduledCharge     `json:"add_scheduled_charges"`
+	AddSpendThresholdConfiguration          shared.SpendThresholdConfigurationV2                         `json:"add_spend_threshold_configuration"`
+	AddSubscriptions                        []V2ContractGetEditHistoryResponseDataAddSubscription        `json:"add_subscriptions"`
+	AddUsageFilters                         []V2ContractGetEditHistoryResponseDataAddUsageFilter         `json:"add_usage_filters"`
+	ArchiveCommits                          []V2ContractGetEditHistoryResponseDataArchiveCommit          `json:"archive_commits"`
+	ArchiveCredits                          []V2ContractGetEditHistoryResponseDataArchiveCredit          `json:"archive_credits"`
+	ArchiveScheduledCharges                 []V2ContractGetEditHistoryResponseDataArchiveScheduledCharge `json:"archive_scheduled_charges"`
+	RemoveOverrides                         []V2ContractGetEditHistoryResponseDataRemoveOverride         `json:"remove_overrides"`
+	Timestamp                               time.Time                                                    `json:"timestamp" format:"date-time"`
 	// Prevents the creation of duplicates. If a request to create a record is made
 	// with a previously used uniqueness key, a new record will not be created and the
 	// request will fail with a 409 error.
@@ -3755,6 +3757,8 @@ func (r *V2ContractGetEditHistoryResponseDataAddOverrideProduct) UnmarshalJSON(d
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A recurring commit added in a contract edit. Leaves out custom_fields, which
+// reflect current values rather than the values at the time of the edit.
 type V2ContractGetEditHistoryResponseDataAddRecurringCommit struct {
 	ID string `json:"id" api:"required" format:"uuid"`
 	// The amount of commit to grant.
@@ -4034,6 +4038,8 @@ func (r *V2ContractGetEditHistoryResponseDataAddRecurringCommitProrationRounding
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A recurring credit added in a contract edit. Leaves out custom_fields, which
+// reflect current values rather than the values at the time of the edit.
 type V2ContractGetEditHistoryResponseDataAddRecurringCredit struct {
 	ID string `json:"id" api:"required" format:"uuid"`
 	// The amount of commit to grant.
@@ -4348,6 +4354,9 @@ func (r *V2ContractGetEditHistoryResponseDataAddScheduledChargeProduct) Unmarsha
 	return apijson.UnmarshalRoot(data, r)
 }
 
+// A subscription added in a contract edit. Leaves out the subscription's
+// custom_fields, which reflect current values rather than the values at the time
+// of the edit.
 type V2ContractGetEditHistoryResponseDataAddSubscription struct {
 	// Previous, current, and next billing periods for the subscription.
 	BillingPeriods V2ContractGetEditHistoryResponseDataAddSubscriptionBillingPeriods `json:"billing_periods" api:"required"`
@@ -4376,15 +4385,13 @@ type V2ContractGetEditHistoryResponseDataAddSubscription struct {
 	BillingCycleConfig V2ContractGetEditHistoryResponseDataAddSubscriptionBillingCycleConfig `json:"billing_cycle_config"`
 	// If provided, the subscription's price will be in terms of this custom pricing
 	// unit instead of the fiat currency.
-	CustomCreditTypeID string `json:"custom_credit_type_id" format:"uuid"`
-	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
-	CustomFields      map[string]string                                                    `json:"custom_fields"`
-	Description       string                                                               `json:"description"`
-	EndingBefore      time.Time                                                            `json:"ending_before" format:"date-time"`
-	FiatCreditTypeID  string                                                               `json:"fiat_credit_type_id" format:"uuid"`
-	Name              string                                                               `json:"name"`
-	PaidQuantity      float64                                                              `json:"paid_quantity"`
-	PaymentGateConfig V2ContractGetEditHistoryResponseDataAddSubscriptionPaymentGateConfig `json:"payment_gate_config"`
+	CustomCreditTypeID string                                                               `json:"custom_credit_type_id" format:"uuid"`
+	Description        string                                                               `json:"description"`
+	EndingBefore       time.Time                                                            `json:"ending_before" format:"date-time"`
+	FiatCreditTypeID   string                                                               `json:"fiat_credit_type_id" format:"uuid"`
+	Name               string                                                               `json:"name"`
+	PaidQuantity       float64                                                              `json:"paid_quantity"`
+	PaymentGateConfig  V2ContractGetEditHistoryResponseDataAddSubscriptionPaymentGateConfig `json:"payment_gate_config"`
 	// Custom fields from the subscription product referenced by
 	// `subscription_rate.product`. These are distinct from the subscription instance's
 	// `custom_fields`.
@@ -4405,7 +4412,6 @@ type V2ContractGetEditHistoryResponseDataAddSubscription struct {
 		ID                     respjson.Field
 		BillingCycleConfig     respjson.Field
 		CustomCreditTypeID     respjson.Field
-		CustomFields           respjson.Field
 		Description            respjson.Field
 		EndingBefore           respjson.Field
 		FiatCreditTypeID       respjson.Field
@@ -6230,6 +6236,10 @@ type V2ContractEditParams struct {
 	// to incorporate the new end date, you can void and regenerate finalized usage
 	// invoices. Defaults to true.
 	AllowContractEndingBeforeFinalizedInvoice param.Opt[bool] `json:"allow_contract_ending_before_finalized_invoice,omitzero"`
+	// If true, `update_contract_end_date` may fall off an hour boundary (e.g. 1:30
+	// instead of 1:00). Defaults to false, which requires it to be on an hour
+	// boundary.
+	AllowSubhourAlignment param.Opt[bool] `json:"allow_subhour_alignment,omitzero"`
 	// Optional uniqueness key to prevent duplicate contract edits.
 	UniquenessKey param.Opt[string] `json:"uniqueness_key,omitzero"`
 	// Update the billing provider configuration on the contract.
@@ -6379,7 +6389,9 @@ type V2ContractEditParamsAddCommit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
@@ -6726,7 +6738,9 @@ type V2ContractEditParamsAddCredit struct {
 	// This field's availability is dependent on your client's configuration.
 	NetsuiteSalesOrderID param.Opt[string] `json:"netsuite_sales_order_id,omitzero"`
 	// If multiple credits are applicable, the one with the lower priority will apply
-	// first.
+	// first. Defaults to 100 if not specified. To consume credits and commits in
+	// earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Fraction of unused segments that will be rolled over. Must be between 0 and 1.
 	RolloverFraction param.Opt[float64] `json:"rollover_fraction,omitzero"`
@@ -7162,6 +7176,8 @@ type V2ContractEditParamsAddRecurringCommit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids,omitzero" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags,omitzero"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for recurring credit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
 	// The amount the customer should be billed for the commit. Not required.
@@ -7452,6 +7468,8 @@ type V2ContractEditParamsAddRecurringCredit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids,omitzero" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags,omitzero"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Optional configuration for recurring credit hierarchy access control
 	HierarchyConfiguration shared.CommitHierarchyConfigurationParam `json:"hierarchy_configuration,omitzero"`
 	// Determines whether the first and last commit will be prorated. If not provided,
@@ -9271,7 +9289,8 @@ type V2ContractEditCommitParams struct {
 	// ID of the customer whose commit is being edited
 	CustomerID string `json:"customer_id" api:"required" format:"uuid"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. To consume credits and commits in earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Updated description for the commit
 	Description param.Opt[string] `json:"description,omitzero"`
@@ -9467,7 +9486,8 @@ type V2ContractEditCreditParams struct {
 	// ID of the customer whose credit is being edited
 	CustomerID string `json:"customer_id" api:"required" format:"uuid"`
 	// If multiple commits are applicable, the one with the lower priority will apply
-	// first.
+	// first. To consume credits and commits in earliest-expiration-first order, see
+	// [Controlling the order credits are consumed](https://docs.metronome.com/guides/pricing-packaging/apply-credits-and-commits/prioritization-rules#controlling-the-order-credits-are-consumed).
 	Priority param.Opt[float64] `json:"priority,omitzero"`
 	// Updated description for the credit
 	Description param.Opt[string] `json:"description,omitzero"`

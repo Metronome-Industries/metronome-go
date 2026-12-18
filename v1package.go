@@ -1028,7 +1028,9 @@ type V1PackageGetResponseDataRecurringCommit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags"`
-	Description           string   `json:"description"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
+	Description  string            `json:"description"`
 	// Offset relative to the recurring credit start that determines when the contract
 	// will stop creating recurring commits. optional
 	Duration V1PackageGetResponseDataRecurringCommitDuration `json:"duration"`
@@ -1073,6 +1075,7 @@ type V1PackageGetResponseDataRecurringCommit struct {
 		AnchorDate            respjson.Field
 		ApplicableProductIDs  respjson.Field
 		ApplicableProductTags respjson.Field
+		CustomFields          respjson.Field
 		Description           respjson.Field
 		Duration              respjson.Field
 		InvoiceAmount         respjson.Field
@@ -1369,7 +1372,9 @@ type V1PackageGetResponseDataRecurringCredit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags"`
-	Description           string   `json:"description"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
+	Description  string            `json:"description"`
 	// Offset relative to the recurring credit start that determines when the contract
 	// will stop creating recurring commits. optional
 	Duration V1PackageGetResponseDataRecurringCreditDuration `json:"duration"`
@@ -1412,6 +1417,7 @@ type V1PackageGetResponseDataRecurringCredit struct {
 		AnchorDate            respjson.Field
 		ApplicableProductIDs  respjson.Field
 		ApplicableProductTags respjson.Field
+		CustomFields          respjson.Field
 		Description           respjson.Field
 		Duration              respjson.Field
 		Name                  respjson.Field
@@ -2772,7 +2778,9 @@ type V1PackageListResponseRecurringCommit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags"`
-	Description           string   `json:"description"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
+	Description  string            `json:"description"`
 	// Offset relative to the recurring credit start that determines when the contract
 	// will stop creating recurring commits. optional
 	Duration V1PackageListResponseRecurringCommitDuration `json:"duration"`
@@ -2817,6 +2825,7 @@ type V1PackageListResponseRecurringCommit struct {
 		AnchorDate            respjson.Field
 		ApplicableProductIDs  respjson.Field
 		ApplicableProductTags respjson.Field
+		CustomFields          respjson.Field
 		Description           respjson.Field
 		Duration              respjson.Field
 		InvoiceAmount         respjson.Field
@@ -3111,7 +3120,9 @@ type V1PackageListResponseRecurringCredit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags"`
-	Description           string   `json:"description"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields"`
+	Description  string            `json:"description"`
 	// Offset relative to the recurring credit start that determines when the contract
 	// will stop creating recurring commits. optional
 	Duration V1PackageListResponseRecurringCreditDuration `json:"duration"`
@@ -3154,6 +3165,7 @@ type V1PackageListResponseRecurringCredit struct {
 		AnchorDate            respjson.Field
 		ApplicableProductIDs  respjson.Field
 		ApplicableProductTags respjson.Field
+		CustomFields          respjson.Field
 		Description           respjson.Field
 		Duration              respjson.Field
 		Name                  respjson.Field
@@ -4504,6 +4516,8 @@ type V1PackageNewParamsRecurringCommit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids,omitzero" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags,omitzero"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Offset relative to the recurring credit start that determines when the contract
 	// will stop creating recurring commits. optional
 	Duration V1PackageNewParamsRecurringCommitDuration `json:"duration,omitzero"`
@@ -4849,6 +4863,8 @@ type V1PackageNewParamsRecurringCredit struct {
 	ApplicableProductIDs []string `json:"applicable_product_ids,omitzero" format:"uuid"`
 	// Will be passed down to the individual commits
 	ApplicableProductTags []string `json:"applicable_product_tags,omitzero"`
+	// Custom fields to be added eg. { "key1": "value1", "key2": "value2" }
+	CustomFields map[string]string `json:"custom_fields,omitzero"`
 	// Offset relative to the recurring credit start that determines when the contract
 	// will stop creating recurring commits. optional
 	Duration V1PackageNewParamsRecurringCreditDuration `json:"duration,omitzero"`
